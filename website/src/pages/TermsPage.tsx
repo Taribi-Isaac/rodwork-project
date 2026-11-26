@@ -5,20 +5,18 @@ export default function TermsPage() {
       <div className="prose">
         <p>
           These Terms are a public placeholder for Rodwork. Binding legal terms
-          will be published after legal review (RS-13) and before production
-          launch.
+          will be published after legal review and before production launch.
         </p>
         <h2>Using Rodwork</h2>
         <p>
-          Customers use Rodwork to discover providers and initiate calls.
-          Providers use Rodwork to become discoverable, manage availability, and
+          Customers use Rodwork to discover artisans and start a phone call.
+          Artisans use Rodwork to become discoverable, manage availability, and
           receive calls from interested customers.
         </p>
-        <h2>Acceptable use</h2>
+        <h2>Community standards</h2>
         <p>
-          Fraud, harassment, unsafe conduct, and misuse of reporting tools are
-          not allowed. Rodwork may suspend accounts that violate safety or
-          platform rules.
+          We expect respectful, honest use of Rodwork. Accounts that harm users
+          or abuse platform tools may be suspended to protect the community.
         </p>
         <h2>Contact</h2>
         <p>

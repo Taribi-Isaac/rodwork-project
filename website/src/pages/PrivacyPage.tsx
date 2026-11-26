@@ -5,18 +5,20 @@ export default function PrivacyPage() {
       <div className="prose">
         <p>
           This page is a public summary placeholder for Rodwork’s privacy
-          posture. Final legal text will replace this draft before public launch.
+          posture. Final legal text will replace this draft after Product Owner
+          and legal review.
         </p>
         <h2>What we collect</h2>
         <p>
-          Account details such as phone number for OTP login, search location
-          needed to check coverage, and optional feedback such as reviews and
-          reports.
+          We collect the information needed to run Rodwork well: phone numbers
+          for secure OTP login, location used to show relevant nearby artisans,
+          and optional feedback such as reviews and reports.
         </p>
-        <h2>What we do not expose</h2>
+        <h2>How we protect people on the platform</h2>
         <p>
-          Customer apps do not receive raw provider phone numbers until a call is
-          authorised, and do not receive exact live GPS coordinates of providers.
+          We keep sensitive connection details controlled. Calls are authorised
+          through a deliberate customer action, and provider location is handled
+          to support discovery without exposing exact live GPS to customers.
         </p>
         <h2>Contact</h2>
         <p>

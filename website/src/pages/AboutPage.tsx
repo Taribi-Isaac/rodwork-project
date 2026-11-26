@@ -4,21 +4,27 @@ export default function AboutPage() {
       <h1>About Rodwork</h1>
       <div className="prose">
         <p>
-          Rodwork is a Nigerian marketplace product from Raslordeck Limited. It
-          connects customers with local artisans and service providers through
-          discovery that is fast, voice-friendly, and call-first.
+          Rodwork is a Nigerian product from Raslordeck Limited. We help people
+          find skilled local artisans — electricians, plumbers, mechanics, and
+          more — and call them directly.
         </p>
-        <h2>What we optimise for</h2>
+        <h2>Our mission</h2>
         <p>
-          Clear eligibility, respectful privacy, and practical connection. We
-          show providers who can serve your area and let you call them when you
-          are ready — without inventing new ways to talk that get in the way.
+          Make everyday work easier to get done. Customers should find the right
+          person quickly. Artisans should spend more time doing great work and
+          less time chasing visibility.
         </p>
-        <h2>Where we are</h2>
+        <h2>Built for Nigeria</h2>
         <p>
-          Rodwork is building toward a nationwide Initial Release with strong
-          Lagos-first validation, voice search quality, and safety moderation
-          for both customers and providers.
+          Rodwork is designed for real Nigerian cities and neighbourhoods:
+          voice search in English and Pidgin, affordable Android phones, and a
+          call-first experience that matches how people already hire help.
+        </p>
+        <h2>How we create value</h2>
+        <p>
+          We focus on discovery, availability, and direct connection. Once you
+          are talking with an artisan, you agree the details together — clear,
+          personal, and practical.
         </p>
       </div>
     </div>

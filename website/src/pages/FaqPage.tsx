@@ -1,23 +1,27 @@
 const FAQS = [
   {
-    q: 'Is Rodwork free to search?',
-    a: 'Yes. Customers can discover providers and browse profiles without paying to search.',
+    q: 'What is Rodwork?',
+    a: 'Rodwork is a Nigerian app that helps you find skilled artisans near you and call them directly — by voice or text search.',
   },
   {
-    q: 'Do I chat with providers in the app?',
-    a: 'No. Rodwork is call-first. When a provider is eligible, you place a phone call through the normal dialler.',
+    q: 'How do I find an artisan?',
+    a: 'Open Rodwork, search by voice or text for the service you need, review nearby options, then tap to call the artisan you choose.',
+  },
+  {
+    q: 'How much does it cost?',
+    a: 'Customers can search and discover for free. Artisans can join and become discoverable for free.',
+  },
+  {
+    q: 'How do I become a provider?',
+    a: 'Download Rodwork when it launches, register your services and coverage, then go live to start receiving calls from nearby customers.',
   },
   {
     q: 'Does voice search understand Pidgin?',
-    a: 'Voice search is designed for English and Nigerian Pidgin intents. Accuracy continues to improve with real-device testing.',
+    a: 'Yes. Rodwork is built for English and Nigerian Pidgin, so you can ask for help the way you naturally speak.',
   },
   {
-    q: 'How do providers appear in results?',
-    a: 'Providers must complete onboarding and meet eligibility rules such as coverage, availability, and account status before they can be discoverable.',
-  },
-  {
-    q: 'How do I report a problem?',
-    a: 'Signed-in customers can report a provider from the app. Our moderation team reviews pending reports in the admin panel.',
+    q: 'How do payments work?',
+    a: 'Payment and booking happen directly between you and the artisan after you connect by phone.',
   },
 ]
 
@@ -25,7 +29,7 @@ export default function FaqPage() {
   return (
     <div className="section page-hero">
       <h1>FAQ</h1>
-      <p className="lead">Short answers to common questions about Rodwork.</p>
+      <p className="lead">Clear answers about finding artisans and joining Rodwork.</p>
       <div className="faq">
         {FAQS.map((item) => (
           <details key={item.q}>
