@@ -1,180 +1,297 @@
 import { Link } from 'react-router-dom'
-import ComingSoonCta from '../components/ComingSoonCta'
+import Reveal from '../components/Reveal'
+import Seo from '../components/Seo'
+import StoreBadges from '../components/StoreBadges'
 
-const SERVICES = [
+const CATEGORIES = [
   {
-    name: 'Electrician',
-    icon: '⚡',
-    description: 'Wiring, faults, installations, and power fixes.',
+    name: 'Electricians',
+    copy: 'Faults, wiring and installations near you.',
+    image: '/providers/female-artisan-on-vest.jpg',
   },
   {
-    name: 'Plumber',
-    icon: '🔧',
-    description: 'Leaks, pipes, water heaters, and bathroom work.',
+    name: 'Plumbers',
+    copy: 'Leaks, pipes and water system repairs.',
+    image: '/providers/female-artisan-on-coverall.jpg',
   },
   {
-    name: 'Mechanic',
-    icon: '🚗',
-    description: 'Vehicle diagnosis, repairs, and roadside help.',
+    name: 'Mechanics',
+    copy: 'Vehicle diagnosis and practical repairs.',
+    image: '/providers/male-mechanic.jpg',
   },
   {
-    name: 'Cleaner',
-    icon: '✨',
-    description: 'Home and office cleaning when you need it.',
+    name: 'Cleaners',
+    copy: 'Home and workspace cleaning help.',
+    image: '/providers/female-cleaner.jpg',
   },
   {
-    name: 'AC Technician',
-    icon: '❄️',
-    description: 'AC install, gas refill, and cooling repairs.',
+    name: 'Solar installers',
+    copy: 'Solar setup and related support.',
+    image: '/providers/male-solar-installer.jpg',
   },
   {
-    name: 'Carpenter',
-    icon: '🪵',
-    description: 'Furniture, fittings, doors, and woodwork.',
+    name: 'General trades',
+    copy: 'Skilled local providers ready to talk.',
+    image: '/providers/male-artisan-on-coverall.jpg',
   },
 ]
 
 export default function HomePage() {
   return (
     <>
-      <section className="home-hero" aria-label="Rodwork hero">
-        <div className="home-hero-copy">
-          <h1>Find a skilled artisan near you. Call them directly.</h1>
+      <Seo path="/" />
+
+      <section className="hero" aria-label="Rodwork hero">
+        <div className="hero-inner">
+          <p className="eyebrow">Local service discovery for Nigeria</p>
+          <h1>
+            Find the right provider near you.{' '}
+            <span className="accent">Call them directly.</span>
+          </h1>
           <p>
-            Rodwork helps you discover trusted electricians, plumbers, mechanics
-            and more — right where you are.
+            Rodwork helps you discover trusted local service providers — then
+            connect by phone. Search by voice or text. Talk person to person.
           </p>
-          <ComingSoonCta label="Get the App" />
-          <div className="cta-row" style={{ marginTop: '0.75rem' }}>
-            <Link className="btn btn-secondary" to="/artisans">
-              Become a Provider
-            </Link>
+          <div className="hero-actions">
+            <StoreBadges />
+            <div className="cta-row">
+              <Link className="btn btn-ghost" to="/providers">
+                Become a Provider
+              </Link>
+              <Link className="btn btn-ghost" to="/how-it-works">
+                How it works
+              </Link>
+            </div>
           </div>
         </div>
-        <div className="home-hero-media">
-          <img
-            src="/artisans/female-artisan-on-vest.jpg"
-            alt="A skilled artisan ready for work"
-            width={810}
-            height={1080}
-          />
-        </div>
       </section>
 
-      <section className="section">
-        <h2>Built for customers and artisans</h2>
-        <p className="lead">
-          One app. Two clear experiences. Fast discovery for customers, more
-          calls for skilled people who do the work.
+      <Reveal as="section" className="section">
+        <p className="eyebrow">Why Rodwork</p>
+        <h2 className="section-title">Local help should be easier to find</h2>
+        <p className="section-lead">
+          When something breaks or a job needs doing, you should be able to find
+          a relevant provider nearby and speak with them quickly — without
+          unnecessary layers between you.
         </p>
-        <div className="value-grid">
-          <article className="card">
-            <h3>For Customers: Find who you need. Fast.</h3>
-            <ul>
-              <li>Search by voice or text</li>
-              <li>See available artisans nearby</li>
-              <li>Call directly — talk person to person</li>
-              <li>Free to use</li>
-            </ul>
-          </article>
-          <article className="card">
-            <h3>For Artisans: Get more calls. Grow your business.</h3>
-            <ul>
-              <li>Get discovered by nearby customers</li>
-              <li>Go live with one tap</li>
-              <li>Respond to reviews</li>
-              <li>Free to join</li>
-            </ul>
-          </article>
-        </div>
-      </section>
-
-      <section className="section">
-        <h2>How it works</h2>
-        <p className="lead">
-          From search to conversation in three clear steps.
-        </p>
-        <div className="steps-grid">
-          <article className="card">
-            <span className="step-num">1</span>
-            <h3>Find</h3>
+        <div className="panel-grid three">
+          <article className="panel">
+            <h3>Discover nearby</h3>
             <p>
-              Search by voice or text. We show you artisans available near you
-              right now.
+              Search by voice or text and see providers who can serve your area.
             </p>
           </article>
-          <article className="card">
-            <span className="step-num">2</span>
-            <h3>Connect</h3>
+          <article className="panel">
+            <h3>Call directly</h3>
             <p>
-              Tap to call. Talk directly to the artisan — clear, fast, and
-              personal.
+              Tap to call on your phone. Agree the details in a real
+              conversation.
             </p>
           </article>
-          <article className="card">
-            <span className="step-num">3</span>
-            <h3>Get the job done</h3>
+          <article className="panel">
+            <h3>Built for Nigeria</h3>
             <p>
-              Agree on the details and price directly with the artisan. Payment
-              and booking happen directly between you and the artisan.
+              Designed for everyday Android use, local speech patterns, and
+              practical service discovery.
             </p>
           </article>
         </div>
-      </section>
+      </Reveal>
 
-      <section className="section">
-        <h2>Popular services</h2>
-        <p className="lead">
-          Start with the trades people look for most in Nigerian cities.
-        </p>
-        <div className="services-grid">
-          {SERVICES.map((service) => (
-            <article className="card" key={service.name}>
-              <div className="service-icon" aria-hidden="true">
-                {service.icon}
+      <div className="section-light">
+        <Reveal as="section" className="section">
+          <p className="eyebrow">How it works</p>
+          <h2 className="section-title">From search to conversation</h2>
+          <p className="section-lead">
+            A clear path for customers — and a clear path for providers who want
+            to be found.
+          </p>
+          <div className="panel-grid three">
+            <article className="panel">
+              <span className="step-num">1</span>
+              <h3>Find</h3>
+              <p>
+                Choose your area, search by voice or text, and review nearby
+                providers.
+              </p>
+            </article>
+            <article className="panel">
+              <span className="step-num">2</span>
+              <h3>Connect</h3>
+              <p>
+                Sign in with a quick phone OTP when you are ready to call, then
+                place the call yourself.
+              </p>
+            </article>
+            <article className="panel">
+              <span className="step-num">3</span>
+              <h3>Arrange the work</h3>
+              <p>
+                Discuss scope, timing and payment directly with the provider.
+              </p>
+            </article>
+          </div>
+          <div className="cta-row" style={{ marginTop: '1.5rem' }}>
+            <Link className="btn btn-navy" to="/how-it-works">
+              See the full journey
+            </Link>
+          </div>
+        </Reveal>
+      </div>
+
+      <Reveal as="section" className="section">
+        <div className="split">
+          <div>
+            <p className="eyebrow">For customers</p>
+            <h2 className="section-title">Find who you need. Fast.</h2>
+            <div className="panel">
+              <ul>
+                <li>Browse and search without creating an account first</li>
+                <li>Use voice or text to describe what you need</li>
+                <li>See availability and coverage that matches your area</li>
+                <li>Call eligible providers directly from the app</li>
+                <li>Leave reviews and report problems when needed</li>
+              </ul>
+            </div>
+          </div>
+          <div className="phone-frame">
+            <img
+              src="/screens/discover-screen.png"
+              alt="Rodwork discover screen on a mobile phone"
+              width={280}
+              height={560}
+              loading="lazy"
+            />
+          </div>
+        </div>
+      </Reveal>
+
+      <div className="section-light">
+        <Reveal as="section" className="section">
+          <div className="split">
+            <div className="photo-panel">
+              <img
+                src="/providers/female-cleaner.jpg"
+                alt="A local service provider ready for work"
+                width={900}
+                height={1100}
+                loading="lazy"
+              />
+            </div>
+            <div>
+              <p className="eyebrow">For providers</p>
+              <h2 className="section-title">Be discoverable where customers are looking</h2>
+              <div className="panel">
+                <ul>
+                  <li>Create a clear profile for your services and coverage</li>
+                  <li>Go live when you can take work</li>
+                  <li>Receive calls from nearby customers</li>
+                  <li>Respond to reviews and manage your presence</li>
+                </ul>
               </div>
-              <h3>{service.name}</h3>
-              <p>{service.description}</p>
+              <div className="cta-row" style={{ marginTop: '1.25rem' }}>
+                <Link className="btn btn-navy" to="/providers">
+                  Explore provider benefits
+                </Link>
+              </div>
+            </div>
+          </div>
+        </Reveal>
+      </div>
+
+      <Reveal as="section" className="section">
+        <p className="eyebrow">Categories</p>
+        <h2 className="section-title">Providers across everyday services</h2>
+        <p className="section-lead">
+          Rodwork is built for local service discovery — from skilled trades to
+          other eligible providers as the platform expands.
+        </p>
+        <div className="category-grid">
+          {CATEGORIES.map((item) => (
+            <article
+              key={item.name}
+              className="category-card"
+              style={{ backgroundImage: `url(${item.image})` }}
+            >
+              <div>
+                <h3>{item.name}</h3>
+                <p>{item.copy}</p>
+              </div>
             </article>
           ))}
         </div>
-      </section>
+      </Reveal>
 
-      <section className="section">
-        <h2>Why Rodwork</h2>
-        <div className="trust-grid">
-          <article className="card">
-            <h3>Built for Nigeria</h3>
-            <p>Works on affordable Android phones and everyday networks.</p>
-          </article>
-          <article className="card">
-            <h3>Voice Search</h3>
-            <p>Speak English or Pidgin. Find what you need in seconds.</p>
-          </article>
-          <article className="card">
-            <h3>Direct Connection</h3>
-            <p>
-              Talk to the artisan yourself. Clear communication from the first
-              call.
-            </p>
-          </article>
+      <Reveal as="section" className="band">
+        <div className="section">
+          <p className="eyebrow">Product experience</p>
+          <h2 className="section-title">Built around real conversations</h2>
+          <p className="section-lead">
+            Rodwork focuses on discovery and direct calling. Once you connect,
+            you and the provider handle the details together.
+          </p>
+          <div className="panel-grid two">
+            <article className="panel">
+              <h3>Voice-first search</h3>
+              <p>
+                Speak in English or Pidgin, review the transcript, and refine
+                your request before you choose who to call.
+              </p>
+            </article>
+            <article className="panel">
+              <h3>Truthful availability</h3>
+              <p>
+                Results reflect coverage, availability and account status — so
+                you can focus on providers who can actually help.
+              </p>
+            </article>
+          </div>
         </div>
-      </section>
+      </Reveal>
 
-      <section className="final-cta">
-        <div className="final-cta-inner">
-          <h2>Ready to find your next artisan?</h2>
-          <div
-            className="cta-row"
-            style={{ justifyContent: 'center', marginBottom: '1rem' }}
-          >
-            <Link className="btn btn-ghost-on-dark" to="/artisans">
-              Become a Provider
+      <div className="section-light">
+        <Reveal as="section" className="section">
+          <p className="eyebrow">FAQ</p>
+          <h2 className="section-title">Quick answers</h2>
+          <div className="faq">
+            <details>
+              <summary>Is Rodwork free to search?</summary>
+              <p>
+                Yes. Customers can browse and search without paying to discover
+                providers.
+              </p>
+            </details>
+            <details>
+              <summary>Do I need an account to browse?</summary>
+              <p>
+                No. Guests can search and view public provider details. A quick
+                phone OTP sign-in is required before placing a call.
+              </p>
+            </details>
+            <details>
+              <summary>How do payments work?</summary>
+              <p>
+                Payment and booking arrangements happen directly between you and
+                the provider after you connect by phone.
+              </p>
+            </details>
+          </div>
+          <div className="cta-row" style={{ marginTop: '1.25rem' }}>
+            <Link className="btn btn-navy" to="/faq">
+              View all FAQs
             </Link>
           </div>
-          <div style={{ display: 'flex', justifyContent: 'center' }}>
-            <ComingSoonCta label="Get the App" dark />
-          </div>
+        </Reveal>
+      </div>
+
+      <section className="download-band" id="download">
+        <div className="section">
+          <p className="eyebrow">Get the app</p>
+          <h2 className="section-title">Start discovering providers on your phone</h2>
+          <p className="section-lead">
+            Download Rodwork and find local providers when you need them.
+          </p>
+          <StoreBadges />
         </div>
       </section>
     </>

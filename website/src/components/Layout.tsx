@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react'
-import { NavLink, Outlet } from 'react-router-dom'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
+import StoreBadges from './StoreBadges'
+import { COMPANY } from '../lib/site'
 
 const NAV = [
   { to: '/', label: 'Home', end: true },
-  { to: '/artisans', label: 'For Artisans' },
+  { to: '/providers', label: 'For Providers' },
+  { to: '/how-it-works', label: 'How it works' },
   { to: '/about', label: 'About' },
   { to: '/faq', label: 'FAQ' },
   { to: '/contact', label: 'Contact' },
@@ -12,6 +15,7 @@ const NAV = [
 export default function Layout() {
   const [scrolled, setScrolled] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const location = useLocation()
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8)
@@ -21,15 +25,18 @@ export default function Layout() {
   }, [])
 
   useEffect(() => {
-    setMenuOpen(false)
-  }, [])
+    window.scrollTo(0, 0)
+  }, [location.pathname])
 
   return (
     <div className="site-shell">
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
       <header className={`site-header${scrolled ? ' is-scrolled' : ''}`}>
         <div className="header-inner">
           <NavLink to="/" className="brand-lockup" aria-label="Rodwork home">
-            <img src="/rodwork-logo.png" alt="" width={36} height={36} />
+            <img src="/rodwork-logo.png" alt="" width={40} height={40} />
             <span>Rodwork</span>
           </NavLink>
 
@@ -53,7 +60,9 @@ export default function Layout() {
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen((open) => !open)}
           >
-            {menuOpen ? 'Close' : 'Menu'}
+            <span />
+            <span />
+            <span />
           </button>
         </div>
 
@@ -75,20 +84,24 @@ export default function Layout() {
         </nav>
       </header>
 
-      <main className="site-main">
+      <main id="main" className="site-main">
         <Outlet />
       </main>
 
       <footer className="site-footer">
         <div className="footer-grid">
           <div className="footer-brand">
-            <img src="/rodwork-logo.png" alt="Rodwork" width={44} height={44} />
-            <p>Find skilled artisans near you. Call them directly.</p>
+            <img src="/rodwork-logo.png" alt="Rodwork" width={48} height={48} />
+            <p className="footer-tagline">
+              Find local providers near you. Call them directly.
+            </p>
+            <StoreBadges />
           </div>
           <div className="footer-col">
             <h3>Product</h3>
             <NavLink to="/">Home</NavLink>
-            <NavLink to="/artisans">For Artisans</NavLink>
+            <NavLink to="/providers">For Providers</NavLink>
+            <NavLink to="/how-it-works">How it works</NavLink>
             <NavLink to="/faq">FAQ</NavLink>
           </div>
           <div className="footer-col">
@@ -98,12 +111,15 @@ export default function Layout() {
           </div>
           <div className="footer-col">
             <h3>Legal</h3>
-            <NavLink to="/privacy">Privacy</NavLink>
-            <NavLink to="/terms">Terms</NavLink>
+            <NavLink to="/privacy">Privacy Policy</NavLink>
+            <NavLink to="/terms">Terms &amp; Conditions</NavLink>
           </div>
         </div>
         <div className="footer-bottom">
-          © 2026 Rodwork. All rights reserved.
+          <p>
+            © 2026 {COMPANY.legalName}. Rodwork is a product of{' '}
+            {COMPANY.legalName}, Nigeria.
+          </p>
         </div>
       </footer>
     </div>
