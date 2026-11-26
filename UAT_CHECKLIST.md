@@ -1,34 +1,61 @@
-# Rodwork UAT Checklist (Evidence Gates)
+# Rodwork Expanded MVP — UAT Checklist
 
-Use this checklist before release. Tick each gate only after reproducing the flow on a real device or staging build and capturing evidence (screenshot, screen recording, or log excerpt).
+Use this checklist before release. Tick each item only after reproducing the flow on a real device or staging build and capturing evidence (screenshot, screen recording, or log excerpt).
 
-## Gates
+**Environment notes (mobile API)**
 
-- [ ] **G1: Provider can onboard and go live.**
-  - New provider starts onboarding, completes required steps, sets coverage, and reaches a discoverable / available state.
-  - Evidence: onboarding state transitions + provider appears in discovery for a nearby search.
+- Backend health: `curl -sS http://localhost:8000/api/health`
+- Physical Android: `adb reverse tcp:8000 tcp:8000` (required for `http://localhost:8000`)
+- Confirm tunnel: `adb reverse --list` should include `tcp:8000`
+- App resolves API via `src/config/api.ts` + `src/config/dev-override.ts` (override should stay `null` when reverse works)
 
-- [ ] **G2: Customer can search, call, and review.**
-  - Customer searches (text or category), opens a provider, completes call authorize → handoff, then leaves a review from Recent Contacts.
-  - Evidence: discovery results, successful call path, review visible on provider profile.
+Record build/commit hashes, device OS, and API base URL used for this UAT run.
 
-- [ ] **G3: Admin can suspend a provider and they disappear.**
-  - Staff suspends a discoverable provider from Admin → Providers (or Moderation report resolve → suspend).
-  - Evidence: provider onboarding_state / account suspended; customer discovery no longer returns that provider.
+---
 
-- [ ] **G4: Voice search (English & Pidgin) returns correct results.**
-  - Voice transcript (or typed voice-preview) for English and Pidgin intents resolves to the expected service / area and provider list.
-  - Evidence: parsed query + matching discovery results for both language samples.
+## Phase 1: Core Marketplace (G1–G6)
 
-- [ ] **G5: Provider coverage and GPS freshness work accurately.**
-  - Provider coverage rules match declared areas; mobile GPS freshness updates “Live now” only when observation is fresh.
-  - Evidence: inside/outside coverage cases; stale vs fresh GPS behaviour.
+- [ ] Guest can search for a service (text & voice) without login.
+- [ ] Guest taps Call → prompts OTP login → returns to provider → taps Call again → dialer opens.
+- [ ] Customer can leave a review after a call.
+- [ ] Provider can reply to a review.
+- [ ] Customer can report a provider; Admin sees it in the Moderation Queue.
+- [ ] Admin can Suspend a provider; suspended provider disappears from search.
+- [ ] Admin can Reinstate a provider.
 
-- [ ] **G6: Privacy (No raw phone numbers or tokens leaked).**
-  - Customer-facing UI, API JSON for deny/discovery paths, client logs, and admin list views do not expose raw provider/customer phone numbers or auth/handoff tokens except where intentionally required (e.g. authenticated dialler handoff / explicit fallback dial UI).
-  - Evidence: sample responses + client log scrub check.
+---
 
-## Notes
+## Phase 2: Provider Operations
 
-- Record build/commit hashes tested and environment (device OS, API base URL).
-- Prefer staging with seeded taxonomy/providers that match the scenarios above.
+- [ ] Provider can toggle "Accepting Calls" and go offline.
+- [ ] Provider can set a 10km coverage radius.
+- [ ] Provider can toggle "Share Live Location" (GPS pings every 5 mins).
+
+---
+
+## Phase 3: Expanded MVP (Paystack, Ads, Location)
+
+- [ ] Provider can buy Premium via Paystack (test card: `4084 0840 8408 4081`). Gold badge appears on their profile in customer search.
+- [ ] Provider can buy a 7-Day Boost via Paystack. Orange "Sponsored" badge appears at the top of the customer results.
+- [ ] Customer can Share Location after a call. Provider sees a "Customer is waiting" card on their home screen.
+- [ ] Provider taps the card; it opens Google Maps with the correct pin.
+- [ ] Customer can revoke the location share from Recent Contacts.
+
+---
+
+## Phase 4: Admin & Docs
+
+- [ ] Admin can create a new Staff member and assign them the "Moderation Officer" role.
+- [ ] Admin can add a new Category and Synonym.
+- [ ] Public website (`localhost:5173`) loads correctly on mobile and desktop.
+
+---
+
+## Evidence log
+
+| Item | Pass/Fail | Evidence link / notes | Tester | Date |
+|------|-----------|------------------------|--------|------|
+| Phase 1 | | | | |
+| Phase 2 | | | | |
+| Phase 3 | | | | |
+| Phase 4 | | | | |
