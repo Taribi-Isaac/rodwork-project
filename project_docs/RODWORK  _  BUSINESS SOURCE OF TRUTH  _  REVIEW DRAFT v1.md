@@ -3,6 +3,8 @@ Rodwork Business Source of Truth
 CONTROLLED CONSOLIDATION v1.3  |  18 November 2026
 
 > **PO AMENDMENT (26 November 2026):** Product Owner has expanded Initial MVP Release scope to include Paystack, Premium/Ads, and Customer Live-Location sharing. See `ROD-PO-REVENUE-AMD-001.md`. This supersedes SOT Part 9 deferrals of those capabilities for MVP classification. Build timeline: M18–M20 after M17.
+>
+> **PO AMENDMENT (27 November 2026):** Contextual Advertising (Part 9.3 / PRD-M04) is deferred to post-launch. MVP launches with Premium + Featured Promotions only. See `ROD-PO-REVENUE-AMD-002.md`.
 
 CONTROLLED CONSOLIDATION NOTICE — 18 NOVEMBER 2026
 
@@ -218,7 +220,7 @@ One optional monthly Premium plan initially (RD-27/RS-07), preserving meaningful
 Eligible Free or Premium providers may separately purchase fixed-duration, clearly labelled sponsored placement eligibility, subject to relevant limited inventory and plausible exposure opportunity (RD-20/RS-08). No guaranteed impressions, calls, jobs, enquiries or revenue. Honest platform-observed reporting may cover impressions, profile opens and call taps. Voluntary provider offline time ordinarily consumes campaign duration; material platform-caused underdelivery receives documented proportionate remedies. Existing purchases are protected. Exact prices, durations, inventory caps, outage thresholds and refund formulas remain deferred.
 
 9.3 Contextual Advertising  
-Proportionately screened accountable external advertisers may buy clearly labelled, relevant, non-intrusive contextual placements, separately distinguished from organic results and provider Featured Promotions (RD-36/RS-09). Control ad density and inventory; target current service/search context and appropriate broad location, not private customer-provider communications, misconduct reports, customer temporary location-sharing history, sensitive data or undisclosed unrelated profiling. Admin-governed versioned eligibility, packages, prices, placement and content policies; honest reporting and fair documented platform-underdelivery remedies. Exact prices, packages, caps, targeting thresholds and activation remain deferred.
+Proportionately screened accountable external advertisers may buy clearly labelled, relevant, non-intrusive contextual placements, separately distinguished from organic results and provider Featured Promotions (RD-36/RS-09). Control ad density and inventory; target current service/search context and appropriate broad location, not private customer-provider communications, misconduct reports, customer temporary location-sharing history, sensitive data or undisclosed unrelated profiling. Admin-governed versioned eligibility, packages, prices, placement and content policies; honest reporting and fair documented platform-underdelivery remedies. Exact prices, packages, caps, targeting thresholds and activation remain deferred. **PO note (ROD-PO-REVENUE-AMD-002, 27 November 2026):** Contextual Advertising is deferred to post-launch; MVP launches with Premium + Featured Promotions only.
 
 9.4 Independent activation and paid commitments  
 Premium, Featured Promotions and Contextual Advertising must each independently satisfy legal, product, operational, commercial and payment readiness before explicit activation (RD-19/RD-28/RS-13). Pausing new sales ordinarily preserves existing paid entitlements. Protective suspensions require documented reasons and fair proportionate remedies. Advanced Business Tools are not an approved fourth revenue model.

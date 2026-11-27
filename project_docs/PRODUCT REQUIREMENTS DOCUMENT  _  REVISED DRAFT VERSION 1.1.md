@@ -3,6 +3,8 @@ Rodwork Product Requirements Document
 CONTROLLED CONSOLIDATION v1.3  |  18 November 2026
 
 > **PO AMENDMENT (26 November 2026):** Product Owner has expanded Initial MVP Release scope to include Paystack, Premium/Ads, and Customer Live-Location sharing. See `ROD-PO-REVENUE-AMD-001.md`. This supersedes prior deferrals of PRD-M01–M05 and PRD-L03 for MVP classification. Build timeline: M18–M20 after M17.
+>
+> **PO AMENDMENT (27 November 2026):** Contextual Advertising (PRD-M04) is deferred to post-launch. MVP launches with Premium + Featured Promotions only. See `ROD-PO-REVENUE-AMD-002.md`.
 
 CONTROLLED CONSOLIDATION NOTICE — 18 NOVEMBER 2026
 
@@ -200,9 +202,9 @@ RS-11; PO-PRD-01/05
 
 Premium, Featured Promotions, Contextual Advertising
 
-APPROVED MODELS — COMMERCIALLY INACTIVE
+APPROVED MODELS — Premium + Featured Promotions in MVP; Contextual Advertising deferred post-launch (see `ROD-PO-REVENUE-AMD-002.md`)
 
-RD-19/28; RS-07/08/09/13
+RD-19/28; RS-07/08/09/13; ROD-PO-REVENUE-AMD-002
 
 Full interactive browser marketplace
 
@@ -444,7 +446,7 @@ Acceptance evidence: Promotion is visibly sponsored; reports distinguish platfor
 
 PRD-M04 — Contextual Advertising
 
-Status: APPROVED POLICY → PRODUCT REQUIREMENT
+Status: APPROVED POLICY → PRODUCT REQUIREMENT — DEFERRED TO POST-LAUNCH (see `ROD-PO-REVENUE-AMD-002.md`)
 
 Proportionately screened external advertisers may purchase clearly labelled relevant inventory with controlled density and appropriate broad-location/search-category context. No targeting using private communications, reports or customer location-sharing history.
 
