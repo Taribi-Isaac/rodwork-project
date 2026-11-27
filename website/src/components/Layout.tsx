@@ -36,8 +36,13 @@ export default function Layout() {
       <header className={`site-header${scrolled ? ' is-scrolled' : ''}`}>
         <div className="header-inner">
           <NavLink to="/" className="brand-lockup" aria-label="Rodwork home">
-            <img src="/rodwork-logo.png" alt="" width={40} height={40} />
-            <span>Rodwork</span>
+            <img
+              src="/rodwork-logo-light.png"
+              alt=""
+              width={168}
+              height={54}
+              decoding="async"
+            />
           </NavLink>
 
           <nav className="nav-desktop" aria-label="Primary">
@@ -91,7 +96,13 @@ export default function Layout() {
       <footer className="site-footer">
         <div className="footer-grid">
           <div className="footer-brand">
-            <img src="/rodwork-logo.png" alt="Rodwork" width={48} height={48} />
+            <img
+              src="/rodwork-logo-light.png"
+              alt="Rodwork"
+              width={180}
+              height={58}
+              decoding="async"
+            />
             <p className="footer-tagline">
               Find local providers near you. Call them directly.
             </p>

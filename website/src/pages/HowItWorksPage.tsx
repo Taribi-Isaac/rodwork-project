@@ -67,8 +67,8 @@ export default function HowItWorksPage() {
             <img
               src="/screens/login-screen.png"
               alt="Rodwork login screen"
-              width={280}
-              height={560}
+              width={420}
+              height={790}
               loading="lazy"
             />
           </div>

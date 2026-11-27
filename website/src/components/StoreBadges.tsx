@@ -16,8 +16,8 @@ export default function StoreBadges({ className = '' }: Props) {
         <img
           src="/badges/google-play.png"
           alt="Get it on Google Play"
-          width={180}
-          height={54}
+          width={270}
+          height={70}
           loading="lazy"
         />
       </a>
@@ -30,8 +30,8 @@ export default function StoreBadges({ className = '' }: Props) {
         <img
           src="/badges/app-store.png"
           alt="Download on the App Store"
-          width={180}
-          height={54}
+          width={235}
+          height={70}
           loading="lazy"
         />
       </a>

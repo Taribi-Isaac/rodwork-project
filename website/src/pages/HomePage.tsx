@@ -49,7 +49,7 @@ export default function HomePage() {
             <span className="accent">Call them directly.</span>
           </h1>
           <p>
-            Rodwork helps you discover trusted local service providers — then
+            Rodwork helps you discover trusted local service providers,then
             connect by phone. Search by voice or text. Talk person to person.
           </p>
           <div className="hero-actions">
@@ -71,7 +71,7 @@ export default function HomePage() {
         <h2 className="section-title">Local help should be easier to find</h2>
         <p className="section-lead">
           When something breaks or a job needs doing, you should be able to find
-          a relevant provider nearby and speak with them quickly — without
+          a relevant provider nearby and speak with them quickly, without
           unnecessary layers between you.
         </p>
         <div className="panel-grid three">
@@ -103,7 +103,7 @@ export default function HomePage() {
           <p className="eyebrow">How it works</p>
           <h2 className="section-title">From search to conversation</h2>
           <p className="section-lead">
-            A clear path for customers — and a clear path for providers who want
+            A clear path for customers, and a clear path for providers who want
             to be found.
           </p>
           <div className="panel-grid three">
@@ -158,8 +158,8 @@ export default function HomePage() {
             <img
               src="/screens/discover-screen.png"
               alt="Rodwork discover screen on a mobile phone"
-              width={280}
-              height={560}
+              width={420}
+              height={798}
               loading="lazy"
             />
           </div>
@@ -203,7 +203,7 @@ export default function HomePage() {
         <p className="eyebrow">Categories</p>
         <h2 className="section-title">Providers across everyday services</h2>
         <p className="section-lead">
-          Rodwork is built for local service discovery — from skilled trades to
+          Rodwork is built for local service discovery,from skilled trades to
           other eligible providers as the platform expands.
         </p>
         <div className="category-grid">
