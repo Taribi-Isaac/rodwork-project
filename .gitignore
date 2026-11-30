@@ -2,3 +2,12 @@ app/
 backend/
 admin/
 .DS_Store
+.env
+.env.staging
+!.env.example
+!.env.staging.example
+node_modules/
+vendor/
+*.keystore
+*.jks
+UAT_RESULTS_*.md
