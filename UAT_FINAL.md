@@ -29,6 +29,19 @@ Complete every item before production deployment. Mark each checkbox during devi
 - [ ] Upload profile photo + 2 portfolio images → visible to customer
 - [ ] Reply to review → visible on customer-facing detail
 
+## Phase 2b: Multi-Service Provider
+
+- [ ] Provider onboarding requires 1-5 service selection
+- [ ] Provider selects "Electrician" only → appears in
+  electrician search, NOT in plumber search
+- [ ] Provider edits to add "Solar Installer" → appears in
+  both searches
+- [ ] Provider removes "Electrician" → only appears in solar
+- [ ] Provider tries to select 6 services → blocked
+- [ ] Provider tries to deselect all → blocked
+- [ ] Seeded multi-service provider (Solar & Electric Pro)
+  appears in both categories
+
 ## Phase 3: Push Notifications (M26c)
 
 - [ ] Provider logs in → grants notification permission
@@ -90,6 +103,16 @@ Complete every item before production deployment. Mark each checkbox during devi
 - [ ] TalkBack/VoiceOver reads labels correctly
 - [ ] Splash screen is Deep Blue with white logo
 - [ ] Logout from Account → returns to Discover
+
+## Phase 9b: Search Location Smoothness
+
+- [ ] First search ever → prompts for location
+- [ ] Search again (cache exists) → silent, no prompt
+- [ ] App restart → cache persists → silent search
+- [ ] Manual area override → persists → silent search
+- [ ] Cache stale (>24h) → re-prompts
+- [ ] Rapid search tap during hydration → button shows
+  loading state, no race
 
 ---
 
