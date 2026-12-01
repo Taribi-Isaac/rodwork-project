@@ -2,6 +2,8 @@ Rodwork Product Requirements Document
 
 CONTROLLED CONSOLIDATION v1.3  |  18 November 2026
 
+> **PO AMENDMENT (1 December 2026):** §6, §PRD-D02 superseded in part by `ROD-PO-RECOVERY-AMD-002` (recovery email is optional for providers and customers; 7-day email auto-suspend removed).
+>
 > **PO AMENDMENT (26 November 2026):** Product Owner has expanded Initial MVP Release scope to include Paystack, Premium/Ads, and Customer Live-Location sharing. See `ROD-PO-REVENUE-AMD-001.md`. This supersedes prior deferrals of PRD-M01–M05 and PRD-L03 for MVP classification. Build timeline: M18–M20 after M17.
 >
 > **PO AMENDMENT (27 November 2026):** Contextual Advertising (PRD-M04) is deferred to post-launch. MVP launches with Premium + Featured Promotions only. See `ROD-PO-REVENUE-AMD-002.md`.

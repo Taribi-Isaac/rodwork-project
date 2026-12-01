@@ -6,7 +6,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BACKEND="${ROOT}/backend"
 ENV_FILE="${ENV_FILE:-${BACKEND}/.env.production}"
-DOMAIN="${DOMAIN:-api.rodwork.com}"
+DOMAIN="${DOMAIN:-api.rodworkapp.com}"
 
 BLOCKERS=()
 WARNINGS=()

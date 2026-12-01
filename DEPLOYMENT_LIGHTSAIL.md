@@ -3,12 +3,14 @@
 **Scope:** Prepare and run production API on Lightsail.  
 **Do not** provision resources until the PO starts the live deploy window. This document is the 1-hour checklist.
 
+> **Deployment order:** Follow `project_docs/DEPLOYMENT_SEQUENCE.md` (backend before website/admin). Canonical production domain is **`rodworkapp.com`** (`api.rodworkapp.com`).
+
 ---
 
 ## Prerequisites
 
 - AWS account with Lightsail enabled
-- Domain registered at Go54 (or registrar of record) for `rodwork.com`
+- Domain registered at Go54 (or registrar of record) for `rodworkapp.com`
 - SSH key pair on the Mac:
 
 ```bash
@@ -132,12 +134,12 @@ sudo chmod -R ug+rwx storage bootstrap/cache
 
 ## Step 6: Nginx Config
 
-Create `/etc/nginx/sites-available/api.rodwork.com`:
+Create `/etc/nginx/sites-available/api.rodworkapp.com`:
 
 ```nginx
 server {
     listen 80;
-    server_name api.rodwork.com;
+    server_name api.rodworkapp.com;
     root /var/www/rodwork/backend/public;
 
     add_header X-Frame-Options "SAMEORIGIN";
@@ -171,12 +173,12 @@ server {
 Enable and obtain SSL:
 
 ```bash
-sudo ln -s /etc/nginx/sites-available/api.rodwork.com /etc/nginx/sites-enabled/
+sudo ln -s /etc/nginx/sites-available/api.rodworkapp.com /etc/nginx/sites-enabled/
 sudo nginx -t
 sudo systemctl reload nginx
 
 sudo apt install -y certbot python3-certbot-nginx
-sudo certbot --nginx -d api.rodwork.com
+sudo certbot --nginx -d api.rodworkapp.com
 ```
 
 ---
@@ -234,7 +236,7 @@ Covers availability reminders, premium expiry, closure grace, and other schedule
 
 ## Step 9: Cloudflare DNS
 
-1. Cloudflare → `rodwork.com` DNS
+1. Cloudflare → `rodworkapp.com` DNS
 2. **A** record: `api` → `<Lightsail static IP>` (proxy **ON** for SSL/CDN, or DNS-only if you terminate only on Certbot)
 3. **A/CNAME** for `admin` → Cloudflare Pages target (see `DEPLOYMENT_CLOUDFLARE.md`)
 4. Ensure SSL/TLS mode is **Full (strict)** once origin cert exists
@@ -275,10 +277,10 @@ tail -f /var/www/rodwork/backend/storage/logs/worker.log
 ## Step 12: Verification
 
 ```bash
-curl -i https://api.rodwork.com/api/health
+curl -i https://api.rodworkapp.com/api/health
 # Expect HTTP 200 and a healthy JSON payload
 
-curl -i https://api.rodwork.com/api/taxonomy/categories
+curl -i https://api.rodworkapp.com/api/taxonomy/categories
 ```
 
 Checklist:

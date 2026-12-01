@@ -1,19 +1,19 @@
 # Cloudflare Pages Deployment Playbook
 
-Deploy the **public website** (`rodwork.com`) and **admin SPA** (`admin.rodwork.com`) to Cloudflare Pages. Do not create production projects until the PO starts the live window.
+Deploy the **public website** (`rodworkapp.com`) and **admin SPA** (`admin.rodworkapp.com`) to Cloudflare Pages. Do not create production projects until the PO starts the live window.
 
 ---
 
 ## Shared prerequisites
 
-- Cloudflare account with `rodwork.com` zone active
+- Cloudflare account with `rodworkapp.com` zone active
 - GitHub/GitLab access to the Rodwork repos (or upload via Wrangler)
-- Production API live at `https://api.rodwork.com` (or staging URL for dry runs)
+- Production API live at `https://api.rodworkapp.com` (or staging URL for dry runs)
 - No real secrets in Pages env vars beyond public API base URL
 
 ---
 
-## Website — `rodwork.com`
+## Website — `rodworkapp.com`
 
 ### Project settings
 
@@ -29,14 +29,14 @@ Deploy the **public website** (`rodwork.com`) and **admin SPA** (`admin.rodwork.
 
 ```bash
 # Optional public config if the marketing site calls the API
-VITE_API_BASE_URL=https://api.rodwork.com
+VITE_API_BASE_URL=https://api.rodworkapp.com
 ```
 
 ### Custom domain
 
-1. Pages → project → **Custom domains** → Add `rodwork.com` and `www.rodwork.com`
+1. Pages → project → **Custom domains** → Add `rodworkapp.com` and `www.rodworkapp.com`
 2. Cloudflare auto-creates DNS records; confirm:
-   - `rodwork.com` → Pages
+   - `rodworkapp.com` → Pages
    - `www` → CNAME to the Pages hostname (or redirect www → apex)
 3. SSL is managed by Cloudflare (Flexible/Full — prefer **Full** if origin exists; for Pages-only sites Cloudflare terminates TLS)
 
@@ -58,7 +58,7 @@ npm run preview
 
 ---
 
-## Admin — `admin.rodwork.com`
+## Admin — `admin.rodworkapp.com`
 
 ### Project settings
 
@@ -73,23 +73,23 @@ npm run preview
 ### Environment variables
 
 ```bash
-VITE_API_BASE_URL=https://api.rodwork.com
+VITE_API_BASE_URL=https://api.rodworkapp.com
 ```
 
 > The admin app must call the absolute API origin in production (no localhost proxy). Confirm the Axios/fetch client reads `import.meta.env.VITE_API_BASE_URL`.
 
 ### Custom domain
 
-1. Pages → admin project → Add `admin.rodwork.com`
+1. Pages → admin project → Add `admin.rodworkapp.com`
 2. DNS: **CNAME** `admin` → `<project>.pages.dev` (proxied)
-3. CORS / Sanctum: ensure backend `SANCTUM_STATEFUL_DOMAINS` includes `admin.rodwork.com` and `APP_URL` is `https://api.rodwork.com`
+3. CORS / Sanctum: ensure backend `SANCTUM_STATEFUL_DOMAINS` includes `admin.rodworkapp.com` and `APP_URL` is `https://api.rodworkapp.com`
 
 ### Local verify
 
 ```bash
 cd admin
 npm ci
-VITE_API_BASE_URL=https://api.rodwork.com npm run build
+VITE_API_BASE_URL=https://api.rodworkapp.com npm run build
 npm run preview
 ```
 

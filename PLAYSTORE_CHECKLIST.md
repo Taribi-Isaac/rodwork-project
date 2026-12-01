@@ -86,7 +86,7 @@ For providers
 Rodwork does not take job payments or mediate disputes. You talk and work
 directly with the other party.
 
-Privacy policy: https://rodwork.com/privacy
+Privacy policy: https://rodworkapp.com/privacy
 ```
 
 - [ ] Full description entered
@@ -100,8 +100,8 @@ Privacy policy: https://rodwork.com/privacy
 
 ### Privacy
 
-- [ ] Privacy policy URL: `https://rodwork.com/privacy`
-- [ ] Terms URL (if field available): `https://rodwork.com/terms`
+- [ ] Privacy policy URL: `https://rodworkapp.com/privacy`
+- [ ] Terms URL (if field available): `https://rodworkapp.com/terms`
 
 ---
 
@@ -156,13 +156,13 @@ Declare accurately based on product behavior:
 
 - [ ] `UAT_FINAL.md` signed off
 - [ ] Production API + Firebase + Paystack live keys verified
-- [ ] Privacy/Terms live on `rodwork.com`
+- [ ] Privacy/Terms live on `rodworkapp.com`
 
 ---
 
 ## 9. Pre-production blockers
 
-- [ ] Production `API_BASE_URL=https://api.rodwork.com` baked into release build
+- [ ] Production `API_BASE_URL=https://api.rodworkapp.com` baked into release build
 - [ ] Firebase `google-services.json` / `GoogleService-Info.plist` for **production** project
 - [ ] No debug logging of tokens/PII in release
 - [ ] Paystack **live** keys only on server; app uses public key only if required client-side
