@@ -5,7 +5,7 @@
 | Termii (SMS) | ⏳ Pending | Production API key, sender ID verification | PO | ? |
 | Resend (Email) | ⏳ Pending | Domain DNS verification (SPF, DKIM, DMARC) for `rodworkapp.com` | PO | ? |
 | Paystack | ⏳ Pending | Live keys + IP whitelist + KYC completion | PO | ? |
-| Firebase (Push) | ⏳ Pending | Production project OR promote current | PO | ? |
+| Firebase (Push) | ⏳ Pending | Production project OR promote current; **PO must verify APNs Auth Key (.p8) is uploaded** in Firebase Console → Project settings → Cloud Messaging → Apple app | PO | ? |
 | AWS Lightsail | ⏳ Not started | Account + SSH keys + instance provisioning | PO | ? |
 | Cloudflare | ⏳ Not started | Account + `rodworkapp.com` added + nameservers | PO | ? |
 | Go54 (domain) | ✅ Done | `rodworkapp.com` registered | — | Done |
