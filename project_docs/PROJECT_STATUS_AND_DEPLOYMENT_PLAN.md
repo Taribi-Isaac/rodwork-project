@@ -130,8 +130,21 @@ P0/P1 items from readiness audit A7 (2026-12-01). Status remains OPEN until evid
 1. **`google-services.json` in git history**
    - Committed in `app` `735886d` (2026-11-28); removed from tree in `9b064bd` (2026-12-01); **still present in git history**.
    - **Mitigation:** API key restricted in Google Cloud Console (Android package name + SHA-1 + Firebase APIs only). Key **not** rotated to avoid breaking the current UAT-passed build.
-   - **Assumption:** repo is private — **PO to confirm**. If the repo becomes public, rotate the key + rebuild + re-UAT before public launch.
-   - Restriction steps: `project_docs/FIREBASE_KEY_RESTRICTION_GUIDE.md`.
+   - **Repo visibility:** **public** (keep for now). Repos go private after CI/CD is established and secrets are rotated (PO decision, deferred). Firebase restriction + security rules audit: **PO applies in parallel** in Google Cloud Console (Cursor documents only — see `FIREBASE_KEY_RESTRICTION_GUIDE.md`). Restriction/audit completion dates: **`<PO TO APPLY>`**.
+   - If still public at Phase 6 prep: **key rotation + rebuild + re-UAT** before public launch.
+
+## Deferred: Repo visibility
+
+Repos remain **public** until CI/CD is established; Firebase restriction applied in parallel; secrets rotated before Phase 6. Making repos private is deferred until after the first successful GitHub Actions deploy path is stable.
+
+## CI/CD & Deployment Plan
+
+- **Runtime:** Native Nginx + PHP 8.3-FPM (+ MySQL) on AWS Lightsail (Decision 1a) — not Docker-in-prod for API.
+- **Deploy path:** GitHub Actions on **`rodwork-backend`** (`.github/workflows/backend-deploy.yml`) → SSH → `git pull` + `composer install` + `php artisan migrate --force` + `optimize` + `queue:restart` + `systemctl reload php8.3-fpm` + `up`.
+- **Auth:** Deploy user + SSH key in GitHub Secrets (`LIGHTSAIL_SSH_KEY`, `LIGHTSAIL_HOST`, `LIGHTSAIL_USER`). Cursor never sees the private key (Decision 2b).
+- **PO runbooks:** `LIGHTSAIL_PROVISIONING_GUIDE.md`, `DEPLOY_USER_SETUP.md`, `../DEPLOYMENT_LIGHTSAIL.md`.
+- **Secrets rotation** and **private repos** deferred until CI/CD is stable.
+- **Phase 6 checklist (if still public):** Rotate Firebase API key + rebuild AAB + re-run push UAT before public launch.
 
 ## Deploy window & waivers
 
