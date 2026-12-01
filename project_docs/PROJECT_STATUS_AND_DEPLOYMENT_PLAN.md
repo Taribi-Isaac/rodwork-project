@@ -114,8 +114,13 @@ P0/P1 items from readiness audit A7 (2026-12-01). Status remains OPEN until evid
   2. `app/src/lib/locationShare.ts` — tracking links → `https://rodworkapp.com/track/...`
   3. `app/.env.production` — `API_BASE_URL` → `https://api.rodworkapp.com` (file is **gitignored**; tracked `app/.env.production.example` already used `rodworkapp.com`)
   4. `backend/config/mail.php` — default from-address → `noreply@rodworkapp.com`
-- **Commit B deferred:** seeder emails, test fixtures, and any data migration (`admin@rodwork.com` → `@rodworkapp.com`) — separate task after PO reviews Commit A.
+- **Commit B (this change set):** seeder + test fixtures + idempotent admin/staff email migration (`@rodwork.com` → `@rodworkapp.com`). Migration file only — **not** run in this task.
 - **`rodwork://` deep-link scheme:** intentionally retained (not a DNS domain); do not rename without PO decision.
+
+## Deployment caveats
+
+- **Build reproducibility:** `app/.env.production` is gitignored; the production AAB build machine must have `API_BASE_URL=https://api.rodworkapp.com`. Phase 4 mobile build checklist must verify this before building.
+- **Nested-repo rollback:** Domain fix Commit A landed as 3 commits across `app`, `backend`, and root (`d34e4a2`, `e07556a`, `085d980`). A rollback of “the domain fix” must revert **all three**. Commit B similarly spans `backend`, `admin`, and root Living Doc — revert all related commits together.
 
 ## Deploy window & waivers
 
