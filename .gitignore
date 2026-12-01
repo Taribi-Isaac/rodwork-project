@@ -13,3 +13,4 @@ vendor/
 *.keystore
 *.jks
 UAT_RESULTS_*.md
+!project_docs/UAT_RESULTS_*.md

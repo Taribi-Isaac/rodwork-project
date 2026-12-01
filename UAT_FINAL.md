@@ -2,6 +2,14 @@
 
 Complete every item before production deployment. Mark each checkbox during device testing.
 
+Aligned with **M29**, **ROD-PO-UX-AMD-002** (no automatic post-call prompts; Recent Contacts is the hub for manual review + location share), and **ROD-PO-RECOVERY-AMD-002** (optional recovery email; no email deadline banner / auto-suspend).
+
+---
+
+## Phase 0: Pre-flight (DB)
+
+- [ ] `SHOW COLUMNS FROM provider_profiles` confirms column `recovery_email_required_by` is **absent** (closes audit A3 live-DB caveat)
+
 ---
 
 ## Phase 1: Core Marketplace
@@ -12,16 +20,16 @@ Complete every item before production deployment. Mark each checkbox during devi
 - [ ] Voice search "Abeg find me wire man" → parses to Electrician
 - [ ] Tap provider → see profile, services, reviews, portfolio
 - [ ] Tap Call → OTP gate → tap Call again → dialer opens
-- [ ] After a call, verify NO pop-ups appear. Navigate to Recent →
-  verify you can manually Leave Review
-- [ ] Recent → verify you can manually Share Location
+- [ ] After a call, verify **NO** automatic pop-ups (no review prompt, no location-share prompt)
+- [ ] Recent Contacts → manually Leave Review
+- [ ] Recent Contacts → manually Share Location
 - [ ] Leave 5-star review → visible on provider detail
 - [ ] Report provider → admin sees in moderation queue
 
 ## Phase 2: Provider Operations
 
 - [ ] Provider signup → phone OTP → skip email → go live
-- [ ] Verify email verification banner appears with countdown
+- [ ] No-email provider remains discoverable in search (Recovery AMD-002 — no deadline banner / no auto-suspend)
 - [ ] Set coverage radius 10km (test indoors — should fall back)
 - [ ] Toggle "Accepting Calls" on → shows as Available in search
 - [ ] Toggle "Share Live Location" on → pings sent
@@ -30,6 +38,11 @@ Complete every item before production deployment. Mark each checkbox during devi
 - [ ] Edit profile (name, bio, recovery email) → changes apply
 - [ ] Upload profile photo + 2 portfolio images → visible to customer
 - [ ] Reply to review → visible on customer-facing detail
+
+## Phase 2c: Recovery Email (AMD-002)
+
+- [ ] Customer Account tab → set recovery email → verify with 6-digit code
+- [ ] Provider Account tab → set/change recovery email → verify with 6-digit code
 
 ## Phase 2b: Multi-Service Provider
 
@@ -58,7 +71,7 @@ Complete every item before production deployment. Mark each checkbox during devi
 
 ## Phase 4: Live Location Sharing
 
-- [ ] After a call, from Recent → Share Location (30m) for that contact
+- [ ] After a call, from Recent Contacts → Share Location (30m) for that contact
 - [ ] Modal stays visible with copyable tracking link
 - [ ] Provider sees "Customer is waiting" card on Home
 - [ ] Provider taps card → Google Maps opens with pin

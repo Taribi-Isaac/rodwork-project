@@ -13,13 +13,27 @@
 > this document as part of any milestone that changes feature
 > status, architecture, or deployment.**
 >
-> Last updated: 1 December 2026 | Milestone: M28.3b
+> Last updated: 1 December 2026 | Milestone: M29
 
 ## 1. Project Overview
 - **Product:** Rodwork — discovery and direct-connection marketplace for Nigerian artisans.
 - **Company:** Raslordeck Limited
 - **Domain:** rodworkapp.com (via Go54)
 - **Status:** Pre-deployment, UAT in progress.
+
+## Recent milestones
+
+| Milestone | Summary | Evidence |
+|-----------|---------|----------|
+| **M29** | Remove intrusive post-call review/location prompts; verify background FCM handler | `app` commit `cf46ce0` (2026-12-01 13:10). PO decision **D1** ACCEPT M29 as latest shipped. Audit: [Readiness audit report](8e6982fb-f677-4fdf-a908-2112acd2da9e) |
+| Legal | Legal Pages approved by PO, 1 Dec 2026 — content frozen; do not modify | PO decision (this commit); website Privacy/Terms untouched |
+| M28.3b | Master continuity plan, UX amendment, UAT updates, archive stale docs | root `1b707d8` (2026-12-01 12:53) |
+| M28.3a | Android 13+ permission flow, iOS entitlements, FCM token refresh / background handler | `app` `a49d765` |
+| M28.2 | Recovery email Account tab + `/api/user/recovery-email`; call confirmation bottom sheet | `backend` `75c283c`, `app` `afdbf4d` |
+
+**PO decisions recorded this update (docs/UAT artefacts only):**
+- **D1** — ACCEPT M29 as latest shipped milestone (`app` `cf46ce0`, 1 Dec 2026 13:10).
+- **D6** — AUTHORISE regeneration of `UAT_RESULTS_*` and stale `UAT_FINAL.md` lines to match current code (post-call prompts removed per UX-AMD-002; email countdown removed per Recovery AMD-002).
 
 ## 2. Current Status — Feature Matrix
 
@@ -33,7 +47,7 @@
 | Provider onboarding & multi-service | ✅ | Optional recovery email |
 | Provider coverage & GPS | ✅ | Foreground only |
 | Reviews & Reporting | ✅ | |
-| Push notifications (Android/iOS) | ⚠️ | See "Known Issues" |
+| Push notifications (Android/iOS) | ⚠️ | Killed-state OS limitation (see Known Issues). **iOS Push Entitlements manual Xcode steps still OPEN (IOS-PUSH)**. |
 | Live-location sharing | ✅ | Manual from Recent |
 | Account closure (30-day grace) | ✅ | |
 
@@ -49,13 +63,54 @@
 |---------|--------|-------|
 | Admin Moderation, RBAC, Plans | ✅ | |
 | Public Website | ✅ | Premium, conversion-focused |
-| Legal Pages | ⚠️ | Placeholders — legal review pending |
+| Legal Pages | ✅ | Legal Pages: APPROVED (PO, 1 Dec 2026) — do not modify |
 
 ## 3. Known Issues & Deferred Work
-1. **Killed-State Push Notifications:** If a user force-quits the app (swipes away from recents), standard OS behavior blocks FCM push notifications. To bypass this post-launch, we must implement high-priority data-only payloads or VoIP services (Twilio/Agora). For MVP, notifications only deliver if the app is in the foreground or background (not force-quit).
+1. **Killed-State Push Notifications:** If a user force-quits the app (swipes away from recents), standard OS behavior blocks FCM push notifications. To bypass this post-launch, we must implement high-priority data-only payloads or VoIP services (Twilio/Agora). For MVP, notifications only deliver if the app is in the foreground or background (not force-quit). **No VoIP/CallKit work in MVP (explicit PO rule).**
 2. **Contextual Ads:** Deferred for post-launch.
-3. **iOS Build:** Xcode manual steps for Push Entitlements required before TestFlight.
-4. **Legal:** Privacy/Terms require legal review.
+3. **iOS Build / IOS-PUSH:** Xcode manual steps for Push Entitlements required before TestFlight — still **OPEN**.
+4. **Legal:** Legal Pages APPROVED (PO, 1 Dec 2026) — content frozen; do not modify.
+
+## Known P2
+1. **DL-CALL** — `rodwork://call/{id}` deep-link to CallGate is not wired (missing iOS URL scheme + React Navigation Linking map). CallGate remains fallback-only per UX-AMD-001; deferred post-launch.
+2. **PendingReviewHost inert** — host still mounted but no callers enqueue reviews after M29; clean up before next release.
+
+## Verification blockers (from audit)
+
+P0/P1 items from readiness audit A7 (2026-12-01). Status remains OPEN until evidenced or PO-waived in writing.
+
+| ID | Description | Evidence required | Status | Severity |
+|----|-------------|-------------------|--------|----------|
+| TP-TERMII | Prod Termii key + sender ID + 1 OTP to PO phone | Delivery log / SMS received | OPEN | P0 |
+| TP-RESEND | SPF/DKIM/DMARC + 1 test email | DNS + inbox proof | OPEN | P0 |
+| TP-PAYSTACK | Live keys or written test-mode waiver + 1 charge | Keys/waiver + charge | OPEN | P0 |
+| TP-FCM | Prod/promoted Firebase + APNs .p8 + `diagnose-fcm.sh` | Script output + console | OPEN | P0 |
+| TP-AWS | Lightsail account + SSH keys + instance | Provisioning | OPEN | P0 |
+| TP-CF | Cloudflare account + `rodworkapp.com` + nameservers | Provisioning | OPEN | P0 |
+| G1 | Eligibility | Device/staging proof | OPEN | P0 |
+| G2 | Concurrency/replay | Device/staging proof | OPEN | P0 |
+| G3 | Native dialler | Device/staging proof | OPEN | P0 |
+| G4 | OTP context return | Device/staging proof | OPEN | P0 |
+| G5 | Location consistency | Device/staging proof | OPEN | P0 |
+| G6 | Events/privacy | Device/staging proof | OPEN | P1 |
+| EO-05 | Server↔dialler race | Mobile evidence | OPEN | P1 |
+| UAT-ALL | `UAT_FINAL.md` execution | Checked dated `UAT_RESULTS_*.md` | OPEN | P0 |
+| SCR-DEP | `scripts/deployment-ready.sh` | Present; no PASS artifact against prod env | OPEN | P1 |
+| SCR-FCM | `backend/scripts/diagnose-fcm.sh` | Present; no evidenced successful prod run | OPEN | P0 |
+| IOS-PUSH | Xcode Push Entitlements manual steps | Build/TestFlight proof | OPEN | P1 |
+
+**Note:** R35/R36 synthetic checks do **not** close any production gate.
+
+**Doc drift (recorded here only; amendments remain authority — do not edit PRD/SOT/Arch to “fix” them):**
+- Arch/PRD still say live-location deferred in places → superseded by Revenue AMD-001 + matrix ✅.
+- SOT RD-26 provider email required → superseded by Recovery AMD-002 (optional).
+- Living Doc previously said M28.3b → reconciled to M29 (D1).
+
+## Deploy window & waivers
+
+| Date | Waiver | Scope | Authorised by | Recorded by |
+|------|--------|-------|---------------|-------------|
+| | | | | |
 
 ## 4. Architecture & Tech Stack
 ### Backend
@@ -98,3 +153,4 @@
 
 ## 8. Documentation Maintenance
 - Always update this file if you change architecture, features, or deployment steps.
+- UAT checklist: `../UAT_FINAL.md` (repo root). Fresh results baseline: `UAT_RESULTS_2026-12-01.md` (this folder). Prior `../UAT_RESULTS_2026-11-30.md` is historical only.
