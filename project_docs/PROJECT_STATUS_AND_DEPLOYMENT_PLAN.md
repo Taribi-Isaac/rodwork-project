@@ -121,12 +121,14 @@ P0/P1 items from readiness audit A7 (2026-12-01). Status remains OPEN until evid
 
 - **Build reproducibility:** `app/.env.production` is gitignored; the production AAB build machine must have `API_BASE_URL=https://api.rodworkapp.com`. Phase 4 mobile build checklist must verify this before building.
 - **Nested-repo rollback:** Domain fix Commit A landed as 3 commits across `app`, `backend`, and root (`d34e4a2`, `e07556a`, `085d980`). A rollback of “the domain fix” must revert **all three**. Commit B similarly spans `backend`, `admin`, and root Living Doc — revert all related commits together.
+- **Migration `down()`:** Admin/staff email alignment migration (`2026_12_01_150000_update_admin_staff_emails_to_rodworkapp`) `down()` is intentionally a **no-op**; manual SQL is required to revert.
+- **`google-services.json`:** provided at build time via secure channel; not committed.
 
 ## Deploy window & waivers
 
 | Date | Waiver | Scope | Authorised by | Recorded by |
 |------|--------|-------|---------------|-------------|
-| | | | | |
+| 1 December 2026 | Paystack test-mode granted for Phase 2/UAT; live keys required before Phase 6 public launch | Phase 2 third-party verification + Phase 5 UAT | Product Owner, Raslordeck Limited | Cursor |
 
 ## 4. Architecture & Tech Stack
 ### Backend
