@@ -145,6 +145,9 @@ Repos remain **public** until CI/CD is established; Firebase restriction applied
 - **PO runbooks:** `LIGHTSAIL_PROVISIONING_GUIDE.md`, `DEPLOY_USER_SETUP.md`, `../DEPLOYMENT_LIGHTSAIL.md`.
 - **Secrets rotation** and **private repos** deferred until CI/CD is stable.
 - **Phase 6 checklist (if still public):** Rotate Firebase API key + rebuild AAB + re-run push UAT before public launch.
+- **Deploy failure recovery:** if the GitHub Actions job fails after `php artisan down`, run `php artisan up` on the server, fix the issue, then re-run the workflow.
+- **Destructive migration policy:** any migration that drops columns/tables or rewrites data requires PO review before merge to `main`. The auto-pipeline runs `migrate --force`; branch protection must enforce review for migration commits.
+- **Rollback note (optional, post-MVP):** a failed deploy may require `git reset --hard HEAD~1` + re-run workflow; not automated in MVP.
 
 ## Deploy window & waivers
 
