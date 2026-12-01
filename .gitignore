@@ -14,3 +14,7 @@ vendor/
 *.jks
 UAT_RESULTS_*.md
 !project_docs/UAT_RESULTS_*.md
+project_docs.zip
+images/
+app_test_screenshorts/
+app/android/app/google-services.json
