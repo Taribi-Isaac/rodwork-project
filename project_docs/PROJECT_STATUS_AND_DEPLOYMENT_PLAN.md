@@ -137,6 +137,15 @@ P0/P1 items from readiness audit A7 (2026-12-01). Status remains OPEN until evid
 
 Repos remain **public** until CI/CD is established; Firebase restriction applied in parallel; secrets rotated before Phase 6. Making repos private is deferred until after the first successful GitHub Actions deploy path is stable.
 
+## Lightsail Provisioning (actual console)
+
+- **Runbook (rewritten to match console):** `../DEPLOYMENT_LIGHTSAIL.md` (Sections A–K). Companion: `LIGHTSAIL_PROVISIONING_GUIDE.md`, `DEPLOY_USER_SETUP.md`.
+- **Region:** `<PO-REGION>` — Stockholm (`eu-north-1`) | Ireland (`eu-west-1`) | Cape Town if available — **PO to confirm** (do not invent).
+- **Database:** **F1** managed Lightsail MySQL (~$15/mo) **or** **F2** MySQL on instance — **PO to confirm**.
+- **SSH key strategy:** import existing `id_ed25519.pub` for **`ubuntu`**; generate separate `rodwork-deploy` ed25519 for GitHub Actions **`deploy`** user.
+- **DNS sequence:** Cloudflare add site → Go54 nameservers → Cloudflare `api` A → `<STATIC_IP>` → then Certbot.
+- **Workflow:** `backend-deploy.yml` has no region-specific assumptions (path `/var/www/backend`, PHP 8.3-FPM only).
+
 ## CI/CD & Deployment Plan
 
 - **Runtime:** Native Nginx + PHP 8.3-FPM (+ MySQL) on AWS Lightsail (Decision 1a) — not Docker-in-prod for API.

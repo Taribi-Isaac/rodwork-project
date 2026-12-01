@@ -1,146 +1,170 @@
 # AWS Lightsail Deployment Playbook (Rodwork API)
 
-**Scope:** Prepare and run production API on Lightsail.  
-**Do not** provision resources until the PO starts the live deploy window. This document is the 1-hour checklist.
+**Scope:** Match the current Lightsail / Cloudflare / Go54 console flow for production API.  
+**Do not** provision until the PO starts the live deploy window. Cursor / agents must not call AWS APIs, SSH, or write secrets.
 
-> **Deployment order:** Follow `project_docs/DEPLOYMENT_SEQUENCE.md` (backend before website/admin). Canonical production domain is **`rodworkapp.com`** (`api.rodworkapp.com`).
+> **Deployment order:** `project_docs/DEPLOYMENT_SEQUENCE.md` (backend before website/admin).  
+> **Canonical domain:** `rodworkapp.com` → API host `api.rodworkapp.com`.  
+> **Related:** `project_docs/LIGHTSAIL_PROVISIONING_GUIDE.md`, `project_docs/DEPLOY_USER_SETUP.md`, `rodwork-backend` `.github/workflows/backend-deploy.yml`.
+
+**Placeholders (never commit real values):**
+- `<PO-REGION>` — Stockholm (`eu-north-1`) | Ireland (`eu-west-1`) | Cape Town (if available) — **PO to confirm**
+- `<STATIC_IP>` — Lightsail static IPv4
+- `<DB_PRIVATE_ENDPOINT>` — managed MySQL private endpoint (F1 only)
+- `<BACKEND_REPO_URL>` — e.g. `https://github.com/Taribi-Isaac/rodwork-backend.git`
+
+**PO decisions (fill before / during provision):**
+- **Region:** `<PO-REGION>` (Stockholm already created *or* switching to Ireland *or* Cape Town if available)
+- **Database:** choose **F1** (managed Lightsail MySQL ~$15/mo) **or** **F2** (MySQL on instance) — **PO to confirm**
+- **SSH keys:** import existing `id_ed25519.pub` for `ubuntu`; separate `rodwork-deploy` ed25519 for GitHub Actions `deploy` user
 
 ---
 
-## Prerequisites
+## Section A — Create Instance (AWS Console)
 
-- AWS account with Lightsail enabled
-- Domain registered at Go54 (or registrar of record) for `rodworkapp.com`
-- SSH key pair on the Mac:
+1. Lightsail → set region to **`<PO-REGION>`** (e.g. Stockholm `eu-north-1` / AZ `eu-north-1a`, or Ireland `eu-west-1` / AZ `eu-west-1a`).
+2. **Create instance**.
+3. Platform: **Linux/Unix** → Blueprint: **Ubuntu 24.04 LTS**.
+4. Plan: **$12/mo (2 GB RAM, 2 vCPU, 60 GB SSD)** — minimum for Laravel + PHP-FPM (+ on-instance MySQL if F2).
+5. Instance name: **`rodwork-api`**.
+6. SSH key: **Upload key** → upload your existing **`~/.ssh/id_ed25519.pub`** (or **Create custom key** if you prefer a fresh ubuntu key). This key is for **`ubuntu`** interactive access only — not the GitHub Actions deploy key.
+7. Click **Create instance**. Wait until running.
+
+---
+
+## Section B — Static IP
+
+1. Lightsail → **Networking** → **Create static IP**.
+2. Attach to **`rodwork-api`**.
+3. Record as `<STATIC_IP>` (offline notes only).  
+4. **Do this before DNS** (Section J).
+
+---
+
+## Section C — Firewall
+
+On the instance networking tab, allow:
+
+| Port | Purpose |
+|------|---------|
+| **22** | SSH |
+| **80** | HTTP (Certbot / redirect) |
+| **443** | HTTPS |
+
+**Do NOT open 3306.** MySQL is managed/private (F1) or localhost-only (F2).
+
+---
+
+## Section D — SSH in
 
 ```bash
-ssh-keygen -t ed25519 -C "rodwork-deploy" -f ~/.ssh/rodwork_lightsail
+ssh -i ~/.ssh/id_ed25519 ubuntu@<STATIC_IP>
 ```
 
-- Production secrets ready offline (Termii, Resend, Paystack live keys, Firebase service account) — never commit them
-- Copy of `backend/.env.production.example` filled locally as a private `.env` draft
+Confirm sudo works as `ubuntu` before continuing.
 
 ---
 
-## Step 1: Provision Lightsail Instance
-
-1. Lightsail → **Create instance**
-2. OS: **Ubuntu 22.04 LTS**
-3. Plan: **$7/month (1GB RAM)** (or next size if queue + PHP-FPM need headroom)
-4. Name: `rodwork-api-prod`
-5. Attach a **static IP** and note the public IPv4 address
-6. Open networking ports: **22** (SSH), **80**, **443**
-
----
-
-## Step 2: Provision MySQL Database
-
-1. Lightsail → **Databases** → Create MySQL 8
-2. Plan: **$15/month (1GB RAM)** (adjust as needed)
-3. Note: host, port (`3306`), master username, password
-4. Under **Networking**, allow the API instance (or its static IP) as an authorized source
-5. Create database schema name: `rodwork` (or use the default DB and rename in `.env`)
-
----
-
-## Step 3: SSH Setup
-
-1. Download the Lightsail default SSH key (or use your uploaded key)
-2. First login:
-
-```bash
-chmod 600 ~/Downloads/LightsailDefaultKey-*.pem
-ssh -i ~/Downloads/LightsailDefaultKey-*.pem ubuntu@<STATIC_IP>
-```
-
-3. Add your personal key for passwordless access:
-
-```bash
-mkdir -p ~/.ssh && chmod 700 ~/.ssh
-echo "<contents of ~/.ssh/rodwork_lightsail.pub>" >> ~/.ssh/authorized_keys
-chmod 600 ~/.ssh/authorized_keys
-```
-
-4. From your Mac, verify:
-
-```bash
-ssh -i ~/.ssh/rodwork_lightsail ubuntu@<STATIC_IP>
-```
-
----
-
-## Step 4: Install PHP 8.3 + Nginx + Composer + Redis client
-
-Run on the instance (order matters):
+## Section E — Install Stack (Ubuntu 24.04)
 
 ```bash
 sudo apt update && sudo apt upgrade -y
-sudo apt install -y software-properties-common curl git unzip nginx redis-tools
+sudo apt install -y software-properties-common curl git unzip nginx certbot python3-certbot-nginx
+```
+
+**If F1 (managed MySQL):** install client only:
+
+```bash
+sudo apt install -y mysql-client
+```
+
+**If F2 (MySQL on instance):** install server (also covered in Section F2):
+
+```bash
+sudo apt install -y mysql-server
+```
+
+PHP 8.3 + extensions (Ondřej PPA if distro packages lag):
+
+```bash
 sudo add-apt-repository -y ppa:ondrej/php
 sudo apt update
 sudo apt install -y \
   php8.3-fpm php8.3-cli php8.3-mbstring php8.3-xml php8.3-curl \
-  php8.3-zip php8.3-bcmath php8.3-mysql php8.3-redis php8.3-gd
+  php8.3-zip php8.3-bcmath php8.3-mysql php8.3-gd php8.3-redis
 
 curl -sS https://getcomposer.org/installer | php
 sudo mv composer.phar /usr/local/bin/composer
-composer --version
-php -v
-```
-
-Optional local smoke (after code is present):
-
-```bash
-cd /var/www/rodwork/backend
-php artisan test
+php -v && composer --version && nginx -v
 ```
 
 ---
 
-## Step 5: Clone Repo & Deploy
+## Section F — Database (choose one)
+
+### F1 — Managed Lightsail MySQL (~$15/mo)
+
+1. Lightsail Console → **Databases** → **Create database**.
+2. Engine: **MySQL 8.4** (or latest MySQL 8.x offered).
+3. Plan: **Standard ~$15/mo (1 GB RAM)**.
+4. Name: **`rodwork-db`**.
+5. Specify login: username **`rodwork`**, strong password (password manager — never git).
+6. Master database name: **`rodwork`**.
+7. Create. Then open the database **Networking** tab → enable **private network** connection to **`rodwork-api`**.
+8. Copy the **private endpoint** → `<DB_PRIVATE_ENDPOINT>` for `.env` (`DB_HOST`).
+
+### F2 — MySQL on the instance
 
 ```bash
-sudo mkdir -p /var/www/rodwork
-sudo chown ubuntu:ubuntu /var/www/rodwork
-cd /var/www/rodwork
-git clone <YOUR_BACKEND_GIT_URL> backend
-cd backend
+sudo apt install -y mysql-server   # if not already in Section E
+sudo mysql_secure_installation
+```
+
+```sql
+CREATE DATABASE rodwork CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER 'rodwork'@'localhost' IDENTIFIED BY '<DB_PASSWORD_OFFLINE>';
+GRANT ALL PRIVILEGES ON rodwork.* TO 'rodwork'@'localhost';
+FLUSH PRIVILEGES;
+```
+
+Use `DB_HOST=127.0.0.1` and `DB_PORT=3306` in `.env`. Keep 3306 closed on the Lightsail firewall.
+
+---
+
+## Section G — Clone Backend
+
+```bash
+sudo mkdir -p /var/www/backend
+sudo chown ubuntu:ubuntu /var/www/backend
+git clone <BACKEND_REPO_URL> /var/www/backend
+cd /var/www/backend
 
 cp .env.production.example .env
-# Edit .env with real DB/Redis/Termii/Resend/Paystack/Firebase values
+# Fill secrets offline: Termii, Resend, Paystack, Firebase, APP_URL=https://api.rodworkapp.com
+# DB: F1 → DB_HOST=<DB_PRIVATE_ENDPOINT> ; F2 → DB_HOST=127.0.0.1
 nano .env
 
-composer install --no-dev --optimize-autoloader
+composer install --no-dev --optimize-autoloader --no-interaction
 php artisan key:generate
 php artisan storage:link
 php artisan migrate --force
 php artisan db:seed --class=PermissionSeeder --force
-# First deploy only — change password immediately after:
+# First deploy only — change Super Admin password immediately after:
 # php artisan db:seed --class=AdminUserSeeder --force
-
-php artisan config:cache
-php artisan route:cache
-php artisan view:cache
-```
-
-Ensure `www-data` can write storage/cache:
-
-```bash
-sudo chown -R ubuntu:www-data storage bootstrap/cache
-sudo chmod -R ug+rwx storage bootstrap/cache
 ```
 
 ---
 
-## Step 6: Nginx Config
+## Section H — Nginx
 
 Create `/etc/nginx/sites-available/api.rodworkapp.com`:
 
 ```nginx
 server {
     listen 80;
+    listen [::]:80;
     server_name api.rodworkapp.com;
-    root /var/www/rodwork/backend/public;
+    root /var/www/backend/public;
 
     add_header X-Frame-Options "SAMEORIGIN";
     add_header X-Content-Type-Options "nosniff";
@@ -158,10 +182,10 @@ server {
     error_page 404 /index.php;
 
     location ~ \.php$ {
-        include snippets/fastcgi-php.conf;
         fastcgi_pass unix:/run/php/php8.3-fpm.sock;
         fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
         include fastcgi_params;
+        fastcgi_hide_header X-Powered-By;
     }
 
     location ~ /\.(?!well-known).* {
@@ -170,134 +194,67 @@ server {
 }
 ```
 
-Enable and obtain SSL:
+```bash
+sudo ln -sf /etc/nginx/sites-available/api.rodworkapp.com /etc/nginx/sites-enabled/
+sudo nginx -t && sudo systemctl reload nginx
+```
+
+---
+
+## Section I — TLS
+
+> **Do Section J (DNS) first** so `api.rodworkapp.com` resolves to `<STATIC_IP>` before Certbot HTTP validation.
 
 ```bash
-sudo ln -s /etc/nginx/sites-available/api.rodworkapp.com /etc/nginx/sites-enabled/
-sudo nginx -t
-sudo systemctl reload nginx
-
-sudo apt install -y certbot python3-certbot-nginx
 sudo certbot --nginx -d api.rodworkapp.com
 ```
 
+Prefer redirect HTTP → HTTPS.
+
 ---
 
-## Step 7: Supervisor for Queue Worker
+## Section J — DNS (Cloudflare + Go54)
 
-Install Supervisor and create `/etc/supervisor/conf.d/rodwork-worker.conf`:
-
-```ini
-[program:rodwork-worker]
-process_name=%(program_name)s_%(process_num)02d
-command=php /var/www/rodwork/backend/artisan queue:work redis --sleep=3 --tries=3 --max-time=3600
-autostart=true
-autorestart=true
-stopasgroup=true
-killasgroup=true
-user=ubuntu
-numprocs=1
-redirect_stderr=true
-stdout_logfile=/var/www/rodwork/backend/storage/logs/worker.log
-stopwaitsecs=3600
-```
+1. **Cloudflare:** Add site **`rodworkapp.com`** → copy the Cloudflare **nameservers**.
+2. **Go54:** Domains → **`rodworkapp.com`** → **Nameservers** → replace with the Cloudflare nameservers → Save. Wait for propagation (often 1–2h; up to 24h).
+3. **Cloudflare DNS** (only after nameservers are active): create **A** record:
+   - **Name:** `api`
+   - **Value:** `<STATIC_IP>`
+   - **Proxy:** DNS only (grey cloud) is simpler for Certbot; Proxied is optional later.
+4. **Do NOT** create the `api` A record at Go54 directly.
+5. Verify:
 
 ```bash
-sudo apt install -y supervisor
-sudo supervisorctl reread
-sudo supervisorctl update
-sudo supervisorctl start rodwork-worker:*
+dig api.rodworkapp.com +short
+# expect: <STATIC_IP>
 ```
 
-After each deploy:
-
-```bash
-php artisan queue:restart
-sudo supervisorctl restart rodwork-worker:*
-```
+Then return to **Section I** for Certbot if not done yet.
 
 ---
 
-## Step 8: Cron for Scheduled Jobs
+## Section K — Deploy User
 
-```bash
-crontab -e
-```
+Follow **`project_docs/DEPLOY_USER_SETUP.md`** (updated):
 
-Add:
-
-```
-* * * * * cd /var/www/rodwork/backend && php artisan schedule:run >> /dev/null 2>&1
-```
-
-Covers availability reminders, premium expiry, closure grace, and other scheduled commands.
+- Separate **`rodwork-deploy`** ed25519 key for GitHub Actions (not `id_ed25519`).
+- `ubuntu` key remains for interactive admin SSH.
+- GitHub Secrets on **`rodwork-backend`**: `LIGHTSAIL_SSH_KEY`, `LIGHTSAIL_HOST`, `LIGHTSAIL_USER`.
 
 ---
 
-## Step 9: Cloudflare DNS
+## Workflow review (read-only)
 
-1. Cloudflare → `rodworkapp.com` DNS
-2. **A** record: `api` → `<Lightsail static IP>` (proxy **ON** for SSL/CDN, or DNS-only if you terminate only on Certbot)
-3. **A/CNAME** for `admin` → Cloudflare Pages target (see `DEPLOYMENT_CLOUDFLARE.md`)
-4. Ensure SSL/TLS mode is **Full (strict)** once origin cert exists
+`backend-deploy.yml` has **no region-specific assumptions**. It only depends on:
 
----
+- path `/var/www/backend`
+- PHP / `php artisan`
+- `php8.3-fpm` reload via limited sudo
 
-## Step 10: Backups
-
-**Option A — Lightsail snapshots**
-
-- Enable automatic snapshots on the instance and the managed DB
-- Retention: keep **30 days**
-
-**Option B — Daily mysqldump**
-
-```bash
-# Example cron (adjust credentials; store password in a root-only file)
-0 2 * * * mysqldump -h "$DB_HOST" -u "$DB_USERNAME" -p"$DB_PASSWORD" rodwork | gzip > /var/backups/rodwork-$(date +\%F).sql.gz
-```
-
-Optionally sync dumps to S3 with `aws s3 cp` and lifecycle expiry at 30 days.
+No workflow changes expected for region or DB hosting choice (`.env` absorbs DB host).
 
 ---
 
-## Step 11: Monitoring
+## Failure / ops pointers
 
-- **Laravel Telescope** (optional): install only if gated behind admin auth; disable public exposure
-- **Sentry**: add Laravel Sentry package and `SENTRY_LARAVEL_DSN` when ready (do not commit DSN to git)
-- Tail logs:
-
-```bash
-tail -f /var/www/rodwork/backend/storage/logs/laravel.log
-tail -f /var/www/rodwork/backend/storage/logs/worker.log
-```
-
----
-
-## Step 12: Verification
-
-```bash
-curl -i https://api.rodworkapp.com/api/health
-# Expect HTTP 200 and a healthy JSON payload
-
-curl -i https://api.rodworkapp.com/api/taxonomy/categories
-```
-
-Checklist:
-
-- [ ] `/api/health` → 200
-- [ ] Migrations applied
-- [ ] Queue worker running (`supervisorctl status`)
-- [ ] Scheduler cron present
-- [ ] No secret values in git history
-- [ ] `storage/logs` free of boot errors
-
----
-
-## Rollback (brief)
-
-1. `git checkout <previous-tag>` in `/var/www/rodwork/backend`
-2. `composer install --no-dev --optimize-autoloader`
-3. `php artisan migrate:rollback` only if a migration is unsafe (prefer forward fixes)
-4. `php artisan config:cache && php artisan route:cache`
-5. `php artisan queue:restart` + `supervisorctl restart rodwork-worker:*`
+See Living Doc → **CI/CD & Deployment Plan** (deploy failure recovery, destructive migration policy, optional rollback).
