@@ -123,6 +123,15 @@ P0/P1 items from readiness audit A7 (2026-12-01). Status remains OPEN until evid
 - **Nested-repo rollback:** Domain fix Commit A landed as 3 commits across `app`, `backend`, and root (`d34e4a2`, `e07556a`, `085d980`). A rollback of “the domain fix” must revert **all three**. Commit B similarly spans `backend`, `admin`, and root Living Doc — revert all related commits together.
 - **Migration `down()`:** Admin/staff email alignment migration (`2026_12_01_150000_update_admin_staff_emails_to_rodworkapp`) `down()` is intentionally a **no-op**; manual SQL is required to revert.
 - **`google-services.json`:** provided at build time via secure channel; not committed.
+- **Firebase API key restrictions** must be verified before Phase 6 public launch (see Known Security Items + `FIREBASE_KEY_RESTRICTION_GUIDE.md`).
+
+## Known Security Items
+
+1. **`google-services.json` in git history**
+   - Committed in `app` `735886d` (2026-11-28); removed from tree in `9b064bd` (2026-12-01); **still present in git history**.
+   - **Mitigation:** API key restricted in Google Cloud Console (Android package name + SHA-1 + Firebase APIs only). Key **not** rotated to avoid breaking the current UAT-passed build.
+   - **Assumption:** repo is private — **PO to confirm**. If the repo becomes public, rotate the key + rebuild + re-UAT before public launch.
+   - Restriction steps: `project_docs/FIREBASE_KEY_RESTRICTION_GUIDE.md`.
 
 ## Deploy window & waivers
 
