@@ -12,7 +12,9 @@ Complete every item before production deployment. Mark each checkbox during devi
 - [ ] Voice search "Abeg find me wire man" → parses to Electrician
 - [ ] Tap provider → see profile, services, reviews, portfolio
 - [ ] Tap Call → OTP gate → tap Call again → dialer opens
-- [ ] Cancel dialer, return to app → review prompt appears
+- [ ] After a call, verify NO pop-ups appear. Navigate to Recent →
+  verify you can manually Leave Review
+- [ ] Recent → verify you can manually Share Location
 - [ ] Leave 5-star review → visible on provider detail
 - [ ] Report provider → admin sees in moderation queue
 
@@ -45,15 +47,18 @@ Complete every item before production deployment. Mark each checkbox during devi
 ## Phase 3: Push Notifications (M26c)
 
 - [ ] Provider logs in → grants notification permission
-- [ ] Close provider app completely
+- [ ] Background the provider app (do not force-quit)
 - [ ] Customer calls provider
 - [ ] Provider phone shows CYAN notification within 5 seconds
 - [ ] Notification body is "A customer is calling you now." (no PII)
 - [ ] Tap notification → app opens to Recent Contacts
+- [ ] Force-quit the provider app. Call from customer. Verify NO
+  notification arrives (documented OS limitation). Re-open app,
+  background it, call from customer. Verify notification DOES arrive.
 
 ## Phase 4: Live Location Sharing
 
-- [ ] Customer calls provider → closes dialer → shares location 30m
+- [ ] After a call, from Recent → Share Location (30m) for that contact
 - [ ] Modal stays visible with copyable tracking link
 - [ ] Provider sees "Customer is waiting" card on Home
 - [ ] Provider taps card → Google Maps opens with pin

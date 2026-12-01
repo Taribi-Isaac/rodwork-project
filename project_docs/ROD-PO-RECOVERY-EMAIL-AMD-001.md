@@ -1,3 +1,5 @@
+> ⚠️ SUPERSEDED by ROD-PO-RECOVERY-AMD-002.md (M28.2).
+
 # Product Owner Amendment: Recovery Email Timing
 
 **ID:** ROD-PO-RECOVERY-EMAIL-AMD-001  
