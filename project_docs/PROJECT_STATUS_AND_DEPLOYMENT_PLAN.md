@@ -106,6 +106,17 @@ P0/P1 items from readiness audit A7 (2026-12-01). Status remains OPEN until evid
 - SOT RD-26 provider email required → superseded by Recovery AMD-002 (optional).
 - Living Doc previously said M28.3b → reconciled to M29 (D1).
 
+## Domain alignment (M29)
+
+- **Approved production domain:** `rodworkapp.com` only (`api.` / `admin.` / apex).
+- **Commit A (P0/P1 shipped + config) fixed:**
+  1. `app/src/config/production.ts` — `PRODUCTION_API_FALLBACK` → `https://api.rodworkapp.com`
+  2. `app/src/lib/locationShare.ts` — tracking links → `https://rodworkapp.com/track/...`
+  3. `app/.env.production` — `API_BASE_URL` → `https://api.rodworkapp.com` (file is **gitignored**; tracked `app/.env.production.example` already used `rodworkapp.com`)
+  4. `backend/config/mail.php` — default from-address → `noreply@rodworkapp.com`
+- **Commit B deferred:** seeder emails, test fixtures, and any data migration (`admin@rodwork.com` → `@rodworkapp.com`) — separate task after PO reviews Commit A.
+- **`rodwork://` deep-link scheme:** intentionally retained (not a DNS domain); do not rename without PO decision.
+
 ## Deploy window & waivers
 
 | Date | Waiver | Scope | Authorised by | Recorded by |
