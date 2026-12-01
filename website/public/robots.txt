@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://rodwork.com/sitemap.xml
+Sitemap: https://rodworkapp.com/sitemap.xml

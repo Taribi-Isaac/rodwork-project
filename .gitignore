@@ -4,8 +4,10 @@ admin/
 .DS_Store
 .env
 .env.staging
+.env.production
 !.env.example
 !.env.staging.example
+!.env.production.example
 node_modules/
 vendor/
 *.keystore

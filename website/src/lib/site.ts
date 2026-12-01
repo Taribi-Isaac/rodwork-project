@@ -4,8 +4,8 @@ export const COMPANY = {
   displayName: 'Rodwork',
   addressLine: '10 Ada George Road, Port Harcourt 500102, Rivers, Nigeria',
   supportPhone: '+2347047600008',
-  supportEmail: 'rslhulls@gmail.com',
-  officePhone: '+2349067322344',
+  supportEmail: 'support@rodworkapp.com',
+  officePhone: '+2349131271958',
 } as const
 
 /**
@@ -21,7 +21,7 @@ export const STORE = {
 } as const
 
 export const SITE = {
-  origin: 'https://rodwork.com',
+  origin: 'https://rodworkapp.com',
   titleDefault: 'Rodwork — Find local providers. Call directly.',
   descriptionDefault:
     'Rodwork helps people in Nigeria discover local service providers nearby and call them directly — by voice or text.',
