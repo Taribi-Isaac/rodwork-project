@@ -1,0 +1,84 @@
+name: staging-build
+
+on:
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  backend:
+    name: Backend staging stack + tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: mbstring, pdo_mysql, redis, gd, zip, bcmath
+          coverage: none
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Prepare staging env
+        run: |
+          cp .env.staging.example .env.staging
+          php -r "file_put_contents('.env.staging', preg_replace('/^APP_KEY=.*/m', 'APP_KEY='.trim(shell_exec('php -r \"echo \\\"base64:\\\".base64_encode(random_bytes(32));\"')), file_get_contents('.env.staging')));"
+          cp .env.staging .env
+
+      - name: Start staging compose
+        run: |
+          docker compose -f docker-compose.staging.yml --env-file .env.staging up -d --build
+          for i in $(seq 1 60); do
+            docker compose -f docker-compose.staging.yml --env-file .env.staging exec -T mysql mysqladmin ping -h 127.0.0.1 -uroot -proot --silent && break
+            sleep 2
+          done
+
+      - name: Migrate + seed staging DB
+        run: |
+          docker compose -f docker-compose.staging.yml --env-file .env.staging exec -T app php artisan migrate --force
+          docker compose -f docker-compose.staging.yml --env-file .env.staging exec -T app php artisan db:seed --class=PermissionSeeder --force
+          docker compose -f docker-compose.staging.yml --env-file .env.staging exec -T app php artisan db:seed --class=PlanSeeder --force
+
+      - name: Run backend tests
+        run: php artisan test
+
+      - name: Tear down compose (keep volumes)
+        if: always()
+        run: docker compose -f docker-compose.staging.yml --env-file .env.staging down
+
+  mobile:
+    name: Mobile Jest
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci || npm install
+      - run: npm test -- --watchAll=false --watchman=false
+
+  admin:
+    name: Admin Vitest
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: admin
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: admin/package-lock.json
+      - run: npm ci
+      - run: npm test

@@ -119,3 +119,25 @@ Do not run unsigned `xcodebuild` archive/upload without certificates and an App 
 - Admin login works against production API.
 - Mobile points at production API base URL (no local MAMP host).
 - Confirm discovery, OTP, and call-authorize rate limits behave under load.
+
+---
+
+## Branch Protection
+
+Enable these rules on `main` (GitHub → Settings → Branches → Add rule) before production cutover:
+
+1. **Require a pull request before merging** — at least **1 approving review**.
+2. **Require status checks to pass before merging** — select the checks from `.github/workflows/staging-build.yml` (`Backend staging stack + tests`, `Mobile Jest`, `Admin Vitest`).
+3. **Require branches to be up to date before merging**.
+4. **Do not allow force pushes**.
+5. **Do not allow deletions**.
+
+Optional but recommended: require conversation resolution before merge, and restrict who can push to matching branches.
+
+Local staging stack (zero cloud cost):
+
+```bash
+cp backend/.env.staging.example backend/.env.staging
+./scripts/staging-up.sh
+./scripts/staging-down.sh   # preserves MySQL volume
+```
