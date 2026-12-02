@@ -67,18 +67,28 @@ Confirm sudo works as `ubuntu` before continuing.
 
 ## Section E — Install Stack (Ubuntu 24.04)
 
+**Preferred (auditable):** copy `scripts/server-setup.sh` from this repo to the instance and run as `ubuntu` (see Section G for clone/env overlap). The script installs Nginx, PHP 8.3-FPM + extensions, Composer, `mysql-client`, Certbot packages, git/unzip — and configures the Nginx site. It does **not** migrate, seed, or run Certbot.
+
+```bash
+# On your Mac: scp the script, then on the server:
+export BACKEND_REPO_URL='<BACKEND_REPO_URL>'
+bash server-setup.sh
+```
+
+**Manual equivalent** (if you prefer step-by-step):
+
 ```bash
 sudo apt update && sudo apt upgrade -y
 sudo apt install -y software-properties-common curl git unzip nginx certbot python3-certbot-nginx
 ```
 
-**If F1 (managed MySQL):** install client only:
+**If F1 (managed MySQL):** install client only (`server-setup.sh` already does this):
 
 ```bash
 sudo apt install -y mysql-client
 ```
 
-**If F2 (MySQL on instance):** install server (also covered in Section F2):
+**If F2 (MySQL on instance):** install server (also covered in Section F2) — **not** in `server-setup.sh`:
 
 ```bash
 sudo apt install -y mysql-server
@@ -131,33 +141,50 @@ Use `DB_HOST=127.0.0.1` and `DB_PORT=3306` in `.env`. Keep 3306 closed on the Li
 
 ---
 
-## Section G — Clone Backend
+## Section G — Clone Backend (+ env / Composer)
+
+**Covered by `scripts/server-setup.sh`** when `BACKEND_REPO_URL` is set: creates `/var/www/backend`, clones, `cp .env.production.example .env`, `composer install --no-dev`, `php artisan key:generate`, storage link, Nginx site, `deploy:www-data` permissions.
+
+**Manual follow-up after the script** (script intentionally skips these):
+
+1. Edit `/var/www/backend/.env` — fill secrets offline (never commit):
+   - F1: `DB_HOST=<DB_PRIVATE_ENDPOINT>` (or `<DB_HOST>` placeholder until filled)
+   - `DB_PASSWORD=<DB_PASSWORD>`, username, Redis, Termii, Resend, Paystack, Firebase
+   - Confirm `APP_URL=https://api.rodworkapp.com`
+2. Run migrations / seed **only after** `.env` is filled:
 
 ```bash
-sudo mkdir -p /var/www/backend
-sudo chown ubuntu:ubuntu /var/www/backend
-git clone <BACKEND_REPO_URL> /var/www/backend
 cd /var/www/backend
-
-cp .env.production.example .env
-# Fill secrets offline: Termii, Resend, Paystack, Firebase, APP_URL=https://api.rodworkapp.com
-# DB: F1 → DB_HOST=<DB_PRIVATE_ENDPOINT> ; F2 → DB_HOST=127.0.0.1
-nano .env
-
-composer install --no-dev --optimize-autoloader --no-interaction
-php artisan key:generate
-php artisan storage:link
 php artisan migrate --force
 php artisan db:seed --class=PermissionSeeder --force
 # First deploy only — change Super Admin password immediately after:
 # php artisan db:seed --class=AdminUserSeeder --force
 ```
 
+3. After DNS points `api.rodworkapp.com` → `<STATIC_IP>` (Section J), run Certbot (Section I):
+
+```bash
+sudo certbot --nginx -d api.rodworkapp.com
+```
+
+**Manual clone path** (if not using the script):
+
+```bash
+sudo mkdir -p /var/www/backend
+sudo chown ubuntu:ubuntu /var/www/backend
+git clone <BACKEND_REPO_URL> /var/www/backend
+cd /var/www/backend
+cp .env.production.example .env
+# Fill secrets, then composer + key:generate + migrate as above
+```
+
 ---
 
 ## Section H — Nginx
 
-Create `/etc/nginx/sites-available/api.rodworkapp.com`:
+If you already ran `scripts/server-setup.sh`, the site file is installed and the default site disabled — skip to `sudo nginx -t` only if you changed the config.
+
+Otherwise create `/etc/nginx/sites-available/api.rodworkapp.com`:
 
 ```nginx
 server {
