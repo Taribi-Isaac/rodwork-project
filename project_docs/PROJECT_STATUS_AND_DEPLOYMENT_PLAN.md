@@ -65,6 +65,23 @@
 | Public Website | ✅ | Premium, conversion-focused |
 | Legal Pages | ✅ | Legal Pages: APPROVED (PO, 1 Dec 2026) — do not modify |
 
+## Admin Implementation Status
+
+**Audit date:** 2026-12-02
+**Scope:** admin/src + admin API group (read-only audit)
+
+| ID | Feature | Classification | Status |
+|---|---|---|---|
+| P-01 | Settings / admin password change | LAUNCH-BLOCKER | ✅ Backend done (208ae3d), frontend done but build fix pending |
+| P-02 | settings.manage permission seeded | BUG | ✅ Fixed (208ae3d) |
+| P-03 | Role create/edit/delete + permission matrix | LAUNCH-BLOCKER | ✅ Backend done (835f39c), frontend pending |
+| P-04 | Step-up re-authentication | UNCLEAR | ⏸ Deferred to Phase 6 hardening |
+| P-05 | Audit history UI | UNCLEAR | ⏸ Deferred UI; audit writes verified in P-03 |
+| P-06 | Settings breadth (privacy thresholds, feature flags) | UNCLEAR | ⏸ Post-launch; MVP = password only |
+| P-07 | Contextual Ads admin | POST-LAUNCH | ⏸ Already deferred per AMD-002 |
+
+**Process note:** Cloudflare Pages builds run `tsc -b` and will fail on TypeScript type errors even if Vitest passes. Always run `npm run typecheck` in `admin/` before pushing. Cursor must report the Cloudflare build result (pass/fail), not just the push.
+
 ## 3. Known Issues & Deferred Work
 1. **Killed-State Push Notifications:** If a user force-quits the app (swipes away from recents), standard OS behavior blocks FCM push notifications. To bypass this post-launch, we must implement high-priority data-only payloads or VoIP services (Twilio/Agora). For MVP, notifications only deliver if the app is in the foreground or background (not force-quit). **No VoIP/CallKit work in MVP (explicit PO rule).**
 2. **Contextual Ads:** Deferred for post-launch.
