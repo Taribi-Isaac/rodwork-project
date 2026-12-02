@@ -124,6 +124,7 @@ P0/P1 items from readiness audit A7 (2026-12-01). Status remains OPEN until evid
 - **Migration `down()`:** Admin/staff email alignment migration (`2026_12_01_150000_update_admin_staff_emails_to_rodworkapp`) `down()` is intentionally a **no-op**; manual SQL is required to revert.
 - **`google-services.json`:** provided at build time via secure channel; not committed.
 - **Firebase API key restrictions** must be verified before Phase 6 public launch (see Known Security Items + `FIREBASE_KEY_RESTRICTION_GUIDE.md`).
+- **PHP 8.4 is required** (lock file depends on Symfony 8.1 + `lcobucci/jwt` 5.7). Do not downgrade to 8.3 without regenerating the lock file.
 
 ## Known Security Items
 
@@ -140,16 +141,17 @@ Repos remain **public** until CI/CD is established; Firebase restriction applied
 ## Lightsail Provisioning (actual console)
 
 - **Runbook (rewritten to match console):** `../DEPLOYMENT_LIGHTSAIL.md` (Sections A–K). Companion: `LIGHTSAIL_PROVISIONING_GUIDE.md`, `DEPLOY_USER_SETUP.md`.
-- **Region:** `<PO-REGION>` — Stockholm (`eu-north-1`) | Ireland (`eu-west-1`) | Cape Town if available — **PO to confirm** (do not invent).
-- **Database:** **F1** managed Lightsail MySQL (~$15/mo) **or** **F2** MySQL on instance — **PO to confirm**.
+- **Region:** Stockholm (`eu-north-1` / `eu-north-1a`) — instance live.
+- **Database:** **F1** managed Lightsail MySQL (private mode) — live; endpoint reachable only from the instance.
 - **SSH key strategy:** import existing `id_ed25519.pub` for **`ubuntu`**; generate separate `rodwork-deploy` ed25519 for GitHub Actions **`deploy`** user.
-- **DNS sequence:** Cloudflare add site → Go54 nameservers → Cloudflare `api` A → `<STATIC_IP>` → then Certbot.
-- **Workflow:** `backend-deploy.yml` has no region-specific assumptions (path `/var/www/backend`, PHP 8.3-FPM only).
+- **DNS sequence:** Cloudflare add site → Go54 nameservers → Cloudflare `api` A → `13.48.73.224` → then Certbot.
+- **Workflow:** `backend-deploy.yml` has no region-specific assumptions (path `/var/www/backend`, PHP 8.4-FPM reload only).
 
 ## CI/CD & Deployment Plan
 
-- **Runtime:** Native Nginx + PHP 8.3-FPM (+ MySQL) on AWS Lightsail (Decision 1a) — not Docker-in-prod for API.
-- **Deploy path:** GitHub Actions on **`rodwork-backend`** (`.github/workflows/backend-deploy.yml`) → SSH → `git pull` + `composer install` + `php artisan migrate --force` + `optimize` + `queue:restart` + `systemctl reload php8.3-fpm` + `up`.
+- **Backend live** at `https://api.rodworkapp.com` (HTTP currently; TLS pending DNS). PHP 8.4 + FPM. Managed Lightsail MySQL (private mode). Health check green (`GET /api/health` → 200). Instance `13.48.73.224` (Stockholm).
+- **Runtime:** Native Nginx + PHP 8.4-FPM (+ managed MySQL) on AWS Lightsail (Decision 1a) — not Docker-in-prod for API.
+- **Deploy path:** GitHub Actions on **`rodwork-backend`** (`.github/workflows/backend-deploy.yml`) → SSH → `git pull` + `composer install` + `php artisan migrate --force` + `optimize` + `queue:restart` + `systemctl reload php8.4-fpm` + `up`.
 - **Auth:** Deploy user + SSH key in GitHub Secrets (`LIGHTSAIL_SSH_KEY`, `LIGHTSAIL_HOST`, `LIGHTSAIL_USER`). Cursor never sees the private key (Decision 2b).
 - **PO runbooks:** `LIGHTSAIL_PROVISIONING_GUIDE.md`, `DEPLOY_USER_SETUP.md`, `../DEPLOYMENT_LIGHTSAIL.md`.
 - **Secrets rotation** and **private repos** deferred until CI/CD is stable.
@@ -157,6 +159,13 @@ Repos remain **public** until CI/CD is established; Firebase restriction applied
 - **Deploy failure recovery:** if the GitHub Actions job fails after `php artisan down`, run `php artisan up` on the server, fix the issue, then re-run the workflow.
 - **Destructive migration policy:** any migration that drops columns/tables or rewrites data requires PO review before merge to `main`. The auto-pipeline runs `migrate --force`; branch protection must enforce review for migration commits.
 - **Rollback note (optional, post-MVP):** a failed deploy may require `git reset --hard HEAD~1` + re-run workflow; not automated in MVP.
+
+## Next steps for Phase 2
+
+1. Cloudflare DNS: `api.rodworkapp.com` → `13.48.73.224`
+2. Certbot TLS for `api.rodworkapp.com`
+3. First GitHub Actions deploy (push or `workflow_dispatch` when PO ready — **do not push workflow-only commits until secrets + sudoers are ready**)
+4. Third-party verification (Termii / Resend / Paystack / FCM)
 
 ## Deploy window & waivers
 
@@ -166,8 +175,8 @@ Repos remain **public** until CI/CD is established; Firebase restriction applied
 
 ## 4. Architecture & Tech Stack
 ### Backend
-- Laravel 13 (PHP 8.3), MySQL 8.0, Redis (Queues/Cache).
-- Hosted on AWS Lightsail (planned).
+- Laravel 13 (PHP 8.4), MySQL 8.0, Redis (Queues/Cache).
+- Hosted on AWS Lightsail (Stockholm; API live, TLS pending DNS).
 - APIs: Paystack, Termii, Resend, Firebase (FCM).
 
 ### Mobile

@@ -89,13 +89,13 @@ sudo visudo
 Add **exactly**:
 
 ```
-deploy ALL=(ALL) NOPASSWD: /bin/systemctl reload php8.3-fpm
+deploy ALL=(ALL) NOPASSWD: /bin/systemctl reload php8.4-fpm
 ```
 
 Save and exit. Verify (as `deploy`):
 
 ```bash
-sudo -n systemctl reload php8.3-fpm
+sudo -n systemctl reload php8.4-fpm
 ```
 
 ---

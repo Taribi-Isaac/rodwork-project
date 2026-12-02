@@ -67,7 +67,9 @@ Confirm sudo works as `ubuntu` before continuing.
 
 ## Section E — Install Stack (Ubuntu 24.04)
 
-**Preferred (auditable):** copy `scripts/server-setup.sh` from this repo to the instance and run as `ubuntu` (see Section G for clone/env overlap). The script installs Nginx, PHP 8.3-FPM + extensions, Composer, `mysql-client`, Certbot packages, git/unzip — and configures the Nginx site. It does **not** migrate, seed, or run Certbot.
+> **PHP 8.4 is required** because the local lock file resolves Symfony 8.1.x and `lcobucci/jwt` 5.7, which require PHP 8.4.1+. Do not install PHP 8.3 for production.
+
+**Preferred (auditable):** copy `scripts/server-setup.sh` from this repo to the instance and run as `ubuntu` (see Section G for clone/env overlap). The script installs Nginx, PHP 8.4-FPM + extensions, Composer, `mysql-client`, Certbot packages, git/unzip — and configures the Nginx site. It does **not** migrate, seed, or run Certbot.
 
 ```bash
 # On your Mac: scp the script, then on the server:
@@ -94,14 +96,14 @@ sudo apt install -y mysql-client
 sudo apt install -y mysql-server
 ```
 
-PHP 8.3 + extensions (Ondřej PPA if distro packages lag):
+PHP 8.4 + extensions (Ondřej PPA if distro packages lag):
 
 ```bash
 sudo add-apt-repository -y ppa:ondrej/php
 sudo apt update
 sudo apt install -y \
-  php8.3-fpm php8.3-cli php8.3-mbstring php8.3-xml php8.3-curl \
-  php8.3-zip php8.3-bcmath php8.3-mysql php8.3-gd php8.3-redis
+  php8.4-fpm php8.4-cli php8.4-mbstring php8.4-xml php8.4-curl \
+  php8.4-zip php8.4-bcmath php8.4-mysql php8.4-gd php8.4-redis
 
 curl -sS https://getcomposer.org/installer | php
 sudo mv composer.phar /usr/local/bin/composer
@@ -209,7 +211,7 @@ server {
     error_page 404 /index.php;
 
     location ~ \.php$ {
-        fastcgi_pass unix:/run/php/php8.3-fpm.sock;
+        fastcgi_pass unix:/run/php/php8.4-fpm.sock;
         fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
         include fastcgi_params;
         fastcgi_hide_header X-Powered-By;
@@ -276,7 +278,7 @@ Follow **`project_docs/DEPLOY_USER_SETUP.md`** (updated):
 
 - path `/var/www/backend`
 - PHP / `php artisan`
-- `php8.3-fpm` reload via limited sudo
+- `php8.4-fpm` reload via limited sudo
 
 No workflow changes expected for region or DB hosting choice (`.env` absorbs DB host).
 

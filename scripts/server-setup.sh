@@ -42,8 +42,8 @@ echo "==> PHP 8.3 + extensions (Ondřej PPA)"
 sudo add-apt-repository -y ppa:ondrej/php
 sudo apt update
 sudo apt install -y \
-  php8.3-fpm php8.3-cli php8.3-mysql php8.3-mbstring php8.3-xml \
-  php8.3-curl php8.3-zip php8.3-gd php8.3-bcmath php8.3-redis
+  php8.4-fpm php8.4-cli php8.4-mysql php8.4-mbstring php8.4-xml \
+  php8.4-curl php8.4-zip php8.4-gd php8.4-bcmath php8.4-redis
 
 echo "==> Composer"
 if ! command -v composer >/dev/null 2>&1; then
@@ -120,7 +120,7 @@ server {
     error_page 404 /index.php;
 
     location ~ \.php$ {
-        fastcgi_pass unix:/run/php/php8.3-fpm.sock;
+        fastcgi_pass unix:/run/php/php8.4-fpm.sock;
         fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
         include fastcgi_params;
         fastcgi_hide_header X-Powered-By;
@@ -138,7 +138,7 @@ if [[ -L /etc/nginx/sites-enabled/default || -f /etc/nginx/sites-enabled/default
 fi
 sudo nginx -t
 sudo systemctl reload nginx
-sudo systemctl enable --now php8.3-fpm
+sudo systemctl enable --now php8.4-fpm
 
 echo "==> Permissions for deploy:www-data"
 sudo chown -R deploy:www-data "${APP_ROOT}"
