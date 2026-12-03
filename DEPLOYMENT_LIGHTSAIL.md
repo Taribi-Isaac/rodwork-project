@@ -287,3 +287,106 @@ No workflow changes expected for region or DB hosting choice (`.env` absorbs DB 
 ## Failure / ops pointers
 
 See Living Doc → **CI/CD & Deployment Plan** (deploy failure recovery, destructive migration policy, optional rollback).
+
+---
+
+## Operational Hardening
+
+Apply after the API is healthy (`GET /api/health` → 200). Scripts live in repo root `scripts/` and are mirrored under `backend/scripts/` so they are available on the instance after `git pull` at `/var/www/backend`.
+
+### 1. Queue worker (systemd)
+
+```bash
+sudo cp /var/www/backend/scripts/queue-worker.service /etc/systemd/system/rodwork-queue.service
+sudo systemctl daemon-reload
+sudo systemctl enable --now rodwork-queue.service
+sudo systemctl status rodwork-queue.service --no-pager
+```
+
+Unit runs `php8.4 artisan queue:work --sleep=3 --tries=3` as `deploy:www-data` with `Restart=always`. After deploys, `php artisan queue:restart` (already in GitHub Actions) signals workers to recycle.
+
+### 2. Cron scheduler
+
+As `deploy` (or root installing deploy’s crontab):
+
+```bash
+sudo crontab -u deploy -e
+```
+
+Add:
+
+```
+* * * * * cd /var/www/backend && php8.4 artisan schedule:run >> /dev/null 2>&1
+```
+
+### 3. Log rotation
+
+`scripts/server-setup.sh` installs `/etc/logrotate.d/rodwork-backend` for `/var/www/backend/storage/logs/*.log` (daily, 14 rotations, compress, `copytruncate`, `su deploy www-data`).
+
+Manual install if the box was provisioned before that change:
+
+```bash
+sudo tee /etc/logrotate.d/rodwork-backend >/dev/null <<'EOF'
+/var/www/backend/storage/logs/*.log {
+    daily
+    missingok
+    rotate 14
+    compress
+    delaycompress
+    notifempty
+    copytruncate
+    su deploy www-data
+}
+EOF
+sudo logrotate -d /etc/logrotate.d/rodwork-backend
+```
+
+### 4. App-server backup (`.env` + `storage/app`)
+
+Script: `/var/www/backend/scripts/backup.sh` → timestamped tarball under `/var/backups/rodwork/` with **7-day** retention. Does **not** dump MySQL (use Lightsail DB snapshots / separate `mysqldump`).
+
+```bash
+sudo mkdir -p /var/backups/rodwork
+sudo chown deploy:www-data /var/backups/rodwork
+sudo chmod +x /var/www/backend/scripts/backup.sh
+# Dry run once:
+sudo -u deploy /var/www/backend/scripts/backup.sh
+```
+
+Schedule (example — 02:15 UTC daily):
+
+```bash
+sudo crontab -u deploy -e
+# add:
+15 2 * * * /var/www/backend/scripts/backup.sh >> /var/www/backend/storage/logs/backup.log 2>&1
+```
+
+### 5. Uptime monitoring
+
+Create an UptimeRobot (or equivalent) **HTTPS** monitor:
+
+- URL: `https://api.rodworkapp.com/api/health`
+- Expect HTTP 200
+- Alert to PO email / Slack
+
+### 6. PHP-FPM `intl` / `conf.d` include (incident hardening)
+
+FPM must load `/etc/php/8.4/fpm/conf.d/*.ini`. `server-setup.sh` now:
+
+1. Installs `php8.4-intl`
+2. Appends `include = /etc/php/8.4/fpm/conf.d/*.ini` to `/etc/php/8.4/fpm/php.ini` if missing
+3. Reloads `php8.4-fpm`
+
+Verify: `curl -s https://api.rodworkapp.com/api/__intl_check` → `{"intl":true}`
+
+### 7. Storage permissions (incident hardening)
+
+After `chown -R deploy:www-data /var/www/backend`, always:
+
+```bash
+sudo chmod -R 775 /var/www/backend/storage
+sudo find /var/www/backend/storage -type f -exec chmod 664 {} \;
+sudo chmod -R 775 /var/www/backend/bootstrap/cache
+```
+
+`server-setup.sh` applies this automatically.

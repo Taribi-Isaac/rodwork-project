@@ -38,12 +38,25 @@ sudo apt install -y \
   nginx mysql-client \
   certbot python3-certbot-nginx
 
-echo "==> PHP 8.3 + extensions (Ondřej PPA)"
+echo "==> PHP 8.4 + extensions (Ondřej PPA)"
 sudo add-apt-repository -y ppa:ondrej/php
 sudo apt update
 sudo apt install -y \
   php8.4-fpm php8.4-cli php8.4-mysql php8.4-mbstring php8.4-xml \
-  php8.4-curl php8.4-zip php8.4-gd php8.4-bcmath php8.4-redis
+  php8.4-curl php8.4-zip php8.4-gd php8.4-bcmath php8.4-redis \
+  php8.4-intl logrotate
+
+# FPM must load conf.d drop-ins (intl, opcache, etc.). Some php.ini builds omit this.
+PHP_FPM_INI="/etc/php/8.4/fpm/php.ini"
+INCLUDE_LINE='include = /etc/php/8.4/fpm/conf.d/*.ini'
+if [[ -f "${PHP_FPM_INI}" ]] && ! grep -qE '^\s*include\s*=\s*/etc/php/8\.4/fpm/conf\.d/\*\.ini' "${PHP_FPM_INI}"; then
+  echo "==> Appending FPM conf.d include to ${PHP_FPM_INI}"
+  echo "" | sudo tee -a "${PHP_FPM_INI}" >/dev/null
+  echo "; Rodwork: load packaged extension INIs (intl, etc.)" | sudo tee -a "${PHP_FPM_INI}" >/dev/null
+  echo "${INCLUDE_LINE}" | sudo tee -a "${PHP_FPM_INI}" >/dev/null
+else
+  echo "==> FPM conf.d include already present (or php.ini missing)"
+fi
 
 echo "==> Composer"
 if ! command -v composer >/dev/null 2>&1; then
@@ -143,6 +156,26 @@ sudo systemctl enable --now php8.4-fpm
 echo "==> Permissions for deploy:www-data"
 sudo chown -R deploy:www-data "${APP_ROOT}"
 sudo chmod -R 775 "${APP_ROOT}/storage" "${APP_ROOT}/bootstrap/cache"
+# Harden storage after chown: dirs 775, files 664 (avoids www-data write failures on laravel.log)
+sudo chmod -R 775 "${APP_ROOT}/storage"
+sudo find "${APP_ROOT}/storage" -type f -exec chmod 664 {} \;
+
+echo "==> logrotate for Laravel storage/logs"
+sudo tee /etc/logrotate.d/rodwork-backend >/dev/null <<'LOGROTATE'
+/var/www/backend/storage/logs/*.log {
+    daily
+    missingok
+    rotate 14
+    compress
+    delaycompress
+    notifempty
+    copytruncate
+    su deploy www-data
+}
+LOGROTATE
+
+echo "==> Reload PHP-FPM so conf.d / intl changes take effect"
+sudo systemctl reload php8.4-fpm || sudo systemctl restart php8.4-fpm
 
 cat <<'NEXT'
 
@@ -158,14 +191,27 @@ NEXT STEPS (manual — not run by this script):
    - Confirm APP_URL=https://api.rodworkapp.com
 2. As a user that can run artisan against the filled .env:
      cd /var/www/backend
-     php artisan migrate --force
-     php artisan db:seed --class=PermissionSeeder --force
+     php8.4 artisan migrate --force
+     php8.4 artisan db:seed --class=PermissionSeeder --force
      # Optional first-time only: AdminUserSeeder — change password immediately
 3. After DNS: api.rodworkapp.com → this instance static IP:
      sudo certbot --nginx -d api.rodworkapp.com
 4. Complete deploy user SSH + GitHub Secrets: project_docs/DEPLOY_USER_SETUP.md
 5. Smoke: curl -I http://127.0.0.1/  (Host header / local) then https://api.rodworkapp.com/api/health
+6. Operational hardening (see DEPLOYMENT_LIGHTSAIL.md → Operational Hardening):
+     # Queue worker
+     sudo cp /var/www/backend/scripts/queue-worker.service /etc/systemd/system/rodwork-queue.service
+     sudo systemctl daemon-reload
+     sudo systemctl enable --now rodwork-queue.service
+     # Scheduler
+     sudo crontab -u deploy -e
+     # add: * * * * * cd /var/www/backend && php8.4 artisan schedule:run >> /dev/null 2>&1
+     # App backup
+     sudo mkdir -p /var/backups/rodwork && sudo chown deploy:www-data /var/backups/rodwork
+     sudo chmod +x /var/www/backend/scripts/backup.sh
+     # cron: 15 2 * * * /var/www/backend/scripts/backup.sh
+     # Uptime: UptimeRobot HTTP(S) monitor → https://api.rodworkapp.com/api/health
 
-NOT run by this script: migrate, db:seed, certbot, DNS changes.
+NOT run by this script: migrate, db:seed, certbot, DNS, queue worker enable, cron, backup cron.
 =============================================================================
 NEXT

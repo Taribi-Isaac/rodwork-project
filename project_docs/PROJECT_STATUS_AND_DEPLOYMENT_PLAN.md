@@ -134,6 +134,34 @@ P0/P1 items from readiness audit A7 (2026-12-01). Status remains OPEN until evid
 - **Commit B (this change set):** seeder + test fixtures + idempotent admin/staff email migration (`@rodwork.com` → `@rodworkapp.com`). Migration file only — **not** run in this task.
 - **`rodwork://` deep-link scheme:** intentionally retained (not a DNS domain); do not rename without PO decision.
 
+## Production incidents (ops)
+
+### laravel.log permission incident (2026-12-03)
+
+- **Symptom:** Admin SPA saw CORS failures on `/api/admin/login` and `/api/admin/staff/{id}/reset-password`; underlying responses were **HTTP 500** with generic `server_error` (`APP_DEBUG=false`).
+- **Root cause:** `storage/logs/laravel.log` (or parent dirs) not writable by `www-data` / PHP-FPM after ownership changes — logging/exception handling failed mid-request.
+- **Fix (manual on server):** restore writable storage — `chown deploy:www-data`, `chmod -R 775 storage`, files `664` via `find … -type f -exec chmod 664`.
+- **Diagnostic lesson:** Browser CORS errors can be a **symptom** of a 500 with missing CORS headers on the error path. Always `curl -i` the API directly; if the body is a generic envelope, read `sudo tail` of `storage/logs/laravel.log`. Do not treat CORS config as the first fix. `__intl_check` / FPM extension probes are separate from permission failures.
+
+### PHP-FPM `intl` / conf.d include
+
+- **Requirement:** `/etc/php/8.4/fpm/php.ini` must contain `include = /etc/php/8.4/fpm/conf.d/*.ini` so packaged extensions (including **intl**) load under FPM (CLI can succeed while FPM fails).
+- **Hardening:** `scripts/server-setup.sh` installs `php8.4-intl` and appends the include line if missing, then reloads FPM. Verify with `GET /api/__intl_check` → `{"intl":true}`.
+
+## Production Readiness checklist (app server)
+
+| Item | Status | Notes |
+|------|--------|-------|
+| Queue worker systemd unit | ⏸ PO manual | `scripts/queue-worker.service` → `rodwork-queue.service`; enable after review |
+| Cron scheduler | ⏸ PO manual | `* * * * * cd /var/www/backend && php8.4 artisan schedule:run` |
+| Logrotate (`storage/logs`) | 📄 Scripted | daily / 14 days / compress via `server-setup.sh` |
+| App backup (`.env` + `storage/app`) | ⏸ PO manual | `scripts/backup.sh`; 7-day retention; cron documented |
+| Uptime monitor | ⏸ PO manual | UptimeRobot on `https://api.rodworkapp.com/api/health` |
+| FPM conf.d include + intl | 📄 Scripted | server-setup hardening |
+| Storage perms after chown | 📄 Scripted | 775 dirs / 664 files under `storage/` |
+
+See `../DEPLOYMENT_LIGHTSAIL.md` → **Operational Hardening**.
+
 ## Deployment caveats
 
 - **Build reproducibility:** `app/.env.production` is gitignored; the production AAB build machine must have `API_BASE_URL=https://api.rodworkapp.com`. Phase 4 mobile build checklist must verify this before building.
