@@ -160,6 +160,28 @@ sudo chmod -R 775 "${APP_ROOT}/storage" "${APP_ROOT}/bootstrap/cache"
 sudo chmod -R 775 "${APP_ROOT}/storage"
 sudo find "${APP_ROOT}/storage" -type f -exec chmod 664 {} \;
 
+echo "==> Install queue worker systemd unit"
+QUEUE_UNIT_SRC="${APP_ROOT}/scripts/queue-worker.service"
+if [[ ! -f "${QUEUE_UNIT_SRC}" ]]; then
+  # Fallback when running from a root-repo checkout that still has scripts/ next to this file
+  SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+  QUEUE_UNIT_SRC="${SCRIPT_DIR}/queue-worker.service"
+fi
+if [[ ! -f "${QUEUE_UNIT_SRC}" ]]; then
+  echo "ERROR: queue-worker.service not found at ${APP_ROOT}/scripts/ or next to server-setup.sh" >&2
+  exit 1
+fi
+sudo cp "${QUEUE_UNIT_SRC}" /etc/systemd/system/rodwork-queue.service
+sudo systemctl daemon-reload
+sudo systemctl enable --now rodwork-queue
+sudo systemctl status rodwork-queue --no-pager | head -5 || true
+
+echo "==> Install Laravel scheduler cron"
+(
+  sudo -u deploy crontab -l 2>/dev/null | grep -v "artisan schedule:run" || true
+  echo "* * * * * cd /var/www/backend && php8.4 artisan schedule:run >> /dev/null 2>&1"
+) | sudo -u deploy crontab -
+
 echo "==> logrotate for Laravel storage/logs"
 sudo tee /etc/logrotate.d/rodwork-backend >/dev/null <<'LOGROTATE'
 /var/www/backend/storage/logs/*.log {
@@ -198,20 +220,16 @@ NEXT STEPS (manual — not run by this script):
      sudo certbot --nginx -d api.rodworkapp.com
 4. Complete deploy user SSH + GitHub Secrets: project_docs/DEPLOY_USER_SETUP.md
 5. Smoke: curl -I http://127.0.0.1/  (Host header / local) then https://api.rodworkapp.com/api/health
-6. Operational hardening (see DEPLOYMENT_LIGHTSAIL.md → Operational Hardening):
-     # Queue worker
-     sudo cp /var/www/backend/scripts/queue-worker.service /etc/systemd/system/rodwork-queue.service
-     sudo systemctl daemon-reload
-     sudo systemctl enable --now rodwork-queue.service
-     # Scheduler
-     sudo crontab -u deploy -e
-     # add: * * * * * cd /var/www/backend && php8.4 artisan schedule:run >> /dev/null 2>&1
+6. Remaining ops (see DEPLOYMENT_LIGHTSAIL.md → Operational Hardening):
+     # Sudoers (required before Actions deploy can restart queue) — PO on server:
+     #   deploy ALL=(ALL) NOPASSWD: /bin/systemctl reload php8.4-fpm, /bin/systemctl restart rodwork-queue
      # App backup
      sudo mkdir -p /var/backups/rodwork && sudo chown deploy:www-data /var/backups/rodwork
      sudo chmod +x /var/www/backend/scripts/backup.sh
      # cron: 15 2 * * * /var/www/backend/scripts/backup.sh
      # Uptime: UptimeRobot HTTP(S) monitor → https://api.rodworkapp.com/api/health
 
-NOT run by this script: migrate, db:seed, certbot, DNS, queue worker enable, cron, backup cron.
+NOT run by this script: migrate, db:seed, certbot, DNS, sudoers edit, backup cron, uptime monitor.
+(Queue worker + schedule:run cron are installed by this script.)
 =============================================================================
 NEXT

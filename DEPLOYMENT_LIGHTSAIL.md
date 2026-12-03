@@ -296,6 +296,8 @@ Apply after the API is healthy (`GET /api/health` → 200). Scripts live in repo
 
 ### 1. Queue worker (systemd)
 
+`scripts/server-setup.sh` installs and enables the unit. Manual install (existing boxes):
+
 ```bash
 sudo cp /var/www/backend/scripts/queue-worker.service /etc/systemd/system/rodwork-queue.service
 sudo systemctl daemon-reload
@@ -303,22 +305,29 @@ sudo systemctl enable --now rodwork-queue.service
 sudo systemctl status rodwork-queue.service --no-pager
 ```
 
-Unit runs `php8.4 artisan queue:work --sleep=3 --tries=3` as `deploy:www-data` with `Restart=always`. After deploys, `php artisan queue:restart` (already in GitHub Actions) signals workers to recycle.
+Unit runs `php8.4 artisan queue:work --sleep=3 --tries=3` as `deploy:www-data` with `Restart=always`. Deploys run `php artisan queue:restart` **and** `sudo systemctl restart rodwork-queue` (see `backend/scripts/deploy.sh`).
+
+**After applying deploy.sh changes, update the deploy user's sudoers to allow `systemctl restart rodwork-queue`.** Exact line (PO on server via `visudo` — see `project_docs/DEPLOY_USER_SETUP.md`):
+
+```
+deploy ALL=(ALL) NOPASSWD: /bin/systemctl reload php8.4-fpm, /bin/systemctl restart rodwork-queue
+```
 
 ### 2. Cron scheduler
 
-As `deploy` (or root installing deploy’s crontab):
-
-```bash
-sudo crontab -u deploy -e
-```
-
-Add:
+Exact crontab line (also installed idempotently by `server-setup.sh`):
 
 ```
 * * * * * cd /var/www/backend && php8.4 artisan schedule:run >> /dev/null 2>&1
 ```
 
+Manual install as `deploy` (or root installing deploy’s crontab):
+
+```bash
+sudo crontab -u deploy -e
+```
+
+Add the exact line above.
 ### 3. Log rotation
 
 `scripts/server-setup.sh` installs `/etc/logrotate.d/rodwork-backend` for `/var/www/backend/storage/logs/*.log` (daily, 14 rotations, compress, `copytruncate`, `su deploy www-data`).

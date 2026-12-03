@@ -80,22 +80,25 @@ Workflow: `.github/workflows/backend-deploy.yml` in **rodwork-backend**.
 
 ---
 
-## 5. Limited sudo for PHP-FPM reload
+## 5. Limited sudo for PHP-FPM reload + queue worker restart
+
+**PO must apply on the server** (system-level; Cursor does not SSH). Required so `scripts/deploy.sh` can reload FPM and restart the queue worker after each GitHub Actions deploy.
 
 ```bash
 sudo visudo
 ```
 
-Add **exactly**:
+Add **exactly** (replace any older FPM-only line):
 
 ```
-deploy ALL=(ALL) NOPASSWD: /bin/systemctl reload php8.4-fpm
+deploy ALL=(ALL) NOPASSWD: /bin/systemctl reload php8.4-fpm, /bin/systemctl restart rodwork-queue
 ```
 
 Save and exit. Verify (as `deploy`):
 
 ```bash
 sudo -n systemctl reload php8.4-fpm
+sudo -n systemctl restart rodwork-queue
 ```
 
 ---
