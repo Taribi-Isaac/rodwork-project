@@ -182,7 +182,7 @@ echo "==> Install Laravel scheduler cron"
   echo "* * * * * cd /var/www/backend && php8.4 artisan schedule:run >> /dev/null 2>&1"
 ) | sudo -u deploy crontab -
 
-echo "==> logrotate for Laravel storage/logs"
+echo "==> Install logrotate for Laravel logs"
 sudo tee /etc/logrotate.d/rodwork-backend >/dev/null <<'LOGROTATE'
 /var/www/backend/storage/logs/*.log {
     daily
@@ -191,8 +191,11 @@ sudo tee /etc/logrotate.d/rodwork-backend >/dev/null <<'LOGROTATE'
     compress
     delaycompress
     notifempty
-    copytruncate
-    su deploy www-data
+    create 0664 deploy www-data
+    sharedscripts
+    postrotate
+        systemctl reload php8.4-fpm >/dev/null 2>&1 || true
+    endscript
 }
 LOGROTATE
 
